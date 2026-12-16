@@ -7,7 +7,7 @@ const fs = require('node:fs');
 const {createMockServer} = require('./dashboard-mock/server.cjs');
 const {rootPage, STATUS} = require('./root-dashboard.test.cjs');
 const html = fs.readFileSync('app/src/main/assets/dashboard.html', 'utf8').replace(/\r\n/g, '\n');
-const LOCALES = ['en', 'pt-BR', 'ar', 'ru', 'uk'];
+const LOCALES = ['en', 'uk'];
 const plain = x => JSON.parse(JSON.stringify(x));
 const placeholders = text => [...String(text).matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort().join(',');
 
@@ -34,7 +34,7 @@ test('the block is in place and every locale has the same keys and placeholders'
 });
 
 test('a scanned list shows size, filesystem, label and uuid as data, in every language', async () => {
-  for (const [language, locale] of [['en', 'en'], ['pt-BR', 'pt-BR'], ['ar', 'ar'], ['ru', 'ru'], ['uk', 'uk']]) {
+  for (const [language, locale] of [['en', 'en'], ['uk', 'uk']]) {
     const p = rootPage(language, {status: disksStatus([part({label: '<img onerror=x>'}), part({name: 'sdc1', uuid: UUID2, type: 'ext4', label: '', size: 2000396321280})])});
     await p.P.renderRoot();
     const out = p.nodes['#rtFeatures'].innerHTML, c = p.P.ROOT_UI.disks.copy[locale];

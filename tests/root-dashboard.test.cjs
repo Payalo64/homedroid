@@ -14,7 +14,7 @@ const names = src => [...src.matchAll(/^(?:async )?(?:function|const) (\w+)/gm)]
 const ctx = vm.createContext({});
 vm.runInContext(html.slice(a, b) + `\nthis.api = {${names(html.slice(a, b))}};`, ctx);
 const H = ctx.api, plain = x => JSON.parse(JSON.stringify(x));
-const COPY = H.rootCopy, EN = COPY.en, LOCALES = ['en', 'pt-BR', 'ar', 'ru', 'uk'];
+const COPY = H.rootCopy, EN = COPY.en, LOCALES = ['en', 'uk'];
 const FEATURES = ['keep-alive', 'ports', 'repeater-routing', 'disks', 'cpu', 'reboot', 'chroot'];
 const placeholders = text => [...String(text).matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort().join(',');
 
@@ -40,7 +40,7 @@ test('markers are present and the page is wired into the dashboard', () => {
   }
 });
 
-test('the four catalogues have the same keys and placeholders, and name every feature', () => {
+test('the English and Ukrainian catalogues have the same keys and placeholders, and name every feature', () => {
   assert.deepEqual(Object.keys(COPY), LOCALES);
   for (const locale of LOCALES.slice(1)) sameShape(EN, COPY[locale], locale);
   assert.deepEqual(Object.keys(EN.f), FEATURES);
@@ -53,7 +53,7 @@ test('errors are shown in the page language; unknown codes keep the phone text',
     assert.notEqual(text, 'English from the phone'); assert.doesNotMatch(text, /[{}]/, `${locale} ${code}`);
   }
   assert.equal(H.rtError({code: 'failed', message: 'x', data: {error: 'iptables: No chain'}}, EN), 'It failed: iptables: No chain');
-  assert.equal(H.rtError({message: 'Log in first'}, COPY.ar), 'Log in first');
+  assert.equal(H.rtError({message: 'Log in first'}, COPY.uk), 'Log in first');
   assert.equal(H.rtLast(null, EN, () => '10:00'), '');
   assert.equal(H.rtLast({ok: true, time: 1}, EN, () => '10:00'), 'Applied at 10:00');
   assert.equal(H.rtLast({ok: false, code: 'timeout', detail: '', time: 1}, EN, () => '10:00'), 'Failed at 10:00: The command did not finish in time');
@@ -76,7 +76,7 @@ function rootPage(language, {status = STATUS(), fail, respond} = {}) {
     switchBtn: (act, on, label, extra = '') => `<button role="switch" aria-checked="${!!on}" aria-label="${label}" data-act="${act}" ${extra}></button>`,
     isOn: btn => btn.on, setSwitch: (btn, on) => { btn.on = on; }, toast: (m, bad = false) => toasts.push([m, bad]), refresh() {},
     ask: async o => { asks.push(o); return box.answer; }, formDialog: o => { dialogs.push(o); },
-    moduleConnectionLocale: () => /^pt(?:-|$)/i.test(language) ? 'pt-BR' : /^ar(?:-|$)/i.test(language) ? 'ar' : /^ru(?:-|$)/i.test(language) ? 'ru' : /^uk(?:-|$)/i.test(language) ? 'uk' : 'en',
+    moduleConnectionLocale: () => /^uk(?:-|$)/i.test(language) ? 'uk' : 'en',
     registerPage() {}, ACT: {},
     api: async (path, o = {}) => {
       calls.push([path, o.method || 'GET', o.body]);
@@ -89,8 +89,8 @@ function rootPage(language, {status = STATUS(), fail, respond} = {}) {
   return {box, nodes, calls, toasts, asks, dialogs, P: box.P, ACT: box.ACT};
 }
 
-test('the page is drawn in the browser language, right to left in Arabic', async () => {
-  for (const [language, locale] of [['en-US', 'en'], ['pt-PT', 'pt-BR'], ['ar-SA', 'ar'], ['ru-RU', 'ru'], ['uk-UA', 'uk'], ['de-DE', 'en']]) {
+test('the page is drawn in the browser language', async () => {
+  for (const [language, locale] of [['en-US', 'en'], ['uk-UA', 'uk'], ['de-DE', 'en']]) {
     const p = rootPage(language), c = COPY[locale];
     await p.P.renderRoot();
     assert.equal(p.nodes['section[data-view="root"]'].dir, locale === 'ar' ? 'rtl' : 'ltr');
@@ -129,10 +129,10 @@ test('the switches post to the API; turning root off asks first', async () => {
 });
 
 test('a failed post toasts the error in the page language', async () => {
-  const p = rootPage('pt-BR', {fail: {code: 'no_root'}});
+  const p = rootPage('uk', {fail: {code: 'no_root'}});
   await p.P.renderRoot();
   await p.ACT.rtFeature({on: false, dataset: {id: 'disks'}});
-  assert.deepEqual(p.toasts.at(-1), [COPY['pt-BR'].errNoRoot, true]);
+  assert.deepEqual(p.toasts.at(-1), [COPY.uk.errNoRoot, true]);
 });
 
 async function mock(t) {

@@ -9,8 +9,8 @@ const {rootPage, STATUS, COPY} = require('./root-dashboard.test.cjs');
 const html = fs.readFileSync('app/src/main/assets/dashboard.html', 'utf8').replace(/\r\n/g, '\n');
 const start = html.indexOf('// ---- Root feature: chroot ----'), end = html.indexOf('// ---- End root feature: chroot ----');
 const block = html.slice(start, end);
-const LOCALES = ['en', 'pt-BR', 'ar', 'ru', 'uk'];
-const LANGS = {en: 'en-US', 'pt-BR': 'pt-BR', ar: 'ar-SA', ru: 'ru-RU', uk: 'uk-UA'};
+const LOCALES = ['en', 'uk'];
+const LANGS = {en: 'en-US', uk: 'uk-UA'};
 const placeholders = text => [...String(text).matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort().join(',');
 const plain = x => JSON.parse(JSON.stringify(x));
 
@@ -83,11 +83,11 @@ test('status: which modules fell back and why, with a retry button', async () =>
     assert.ok(card.includes('x&lt;b&gt;') && !card.includes('x<b>'), 'names are escaped');
     assert.ok(card.includes('data-act="rtChrootRetry"') && card.includes(c.retry), locale);
   }
-  const p = rootPage('pt-BR', {status: ON({fallback})});
+  const p = rootPage('uk', {status: ON({fallback})});
   await p.P.renderRoot();
   await p.ACT.rtChrootRetry();
   assert.deepEqual(plain(p.calls.at(-1)), ['root/chroot/retry', 'POST', {}]);
-  assert.deepEqual(p.toasts.at(-1), [p.P.ROOT_UI.chroot.copy['pt-BR'].retried, false]);
+  assert.deepEqual(p.toasts.at(-1), [p.P.ROOT_UI.chroot.copy.uk.retried, false]);
 });
 
 test('status: a failed probe says which step, and a missing Alpine is explained', async () => {

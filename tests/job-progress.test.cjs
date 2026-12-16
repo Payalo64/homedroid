@@ -73,38 +73,33 @@ test('sizes pick one unit for the pair and clamp bad input', () => {
   assert.match(out, /0 B/);
 });
 
-test('Arabic is right-to-left with the numbers kept left-to-right', () => {
-  const out = render('ar-EG', running({phase: 'download', subject: 'AdGuard Home', unit: 'bytes', done: 4 * MB, total: 8 * MB, percent: 50}));
-  assert.match(out, /lang="ar" dir="rtl"/);
-  assert.match(out, /جارٍ تنزيل AdGuard Home/);
+test('Ukrainian is left-to-right with the numbers kept left-to-right', () => {
+  const out = render('uk-UA', running({phase: 'download', subject: 'AdGuard Home', unit: 'bytes', done: 4 * MB, total: 8 * MB, percent: 50}));
+  assert.match(out, /lang="uk" dir="ltr"/);
+  assert.match(out, /Завантаження AdGuard Home/);
   assert.match(out, /<span class="muted" dir="ltr">[^<]*MB[^<]*<\/span>/);
-  assert.match(out, /aria-valuetext="جارٍ تنزيل AdGuard Home · /);
+  assert.match(out, /aria-valuetext="Завантаження AdGuard Home · /);
   assert.match(out, new RegExp(`value="${4 * MB}"`));
 });
 
-test('every dashboard language has every progress string; es and zh-TW are picked from the browser language', () => {
+test('every dashboard language has every progress string, picked from the browser language', () => {
   const ctx = vm.createContext({esc: s => s, navigator: {language: 'en'}});
   vm.runInContext(section, ctx);
   const copy = vm.runInContext('jobProgressCopy', ctx), keys = Object.keys(copy.en).sort();
-  assert.deepEqual(Object.keys(copy).sort(), ['ar', 'en', 'es', 'pt-BR', 'ru', 'uk', 'zh-TW']);
+  assert.deepEqual(Object.keys(copy).sort(), ['en', 'uk']);
   for (const [lang, c] of Object.entries(copy)) {
     assert.deepEqual(Object.keys(c).sort(), keys, lang);
     for (const k of keys) assert.equal((c[k].match(/%\d/g) || []).join(), (copy.en[k].match(/%\d/g) || []).join(), `${lang}.${k} placeholders`);
   }
   const pick = language => { ctx.navigator = {language}; return vm.runInContext('jobProgressLocale()', ctx); };
-  assert.equal(pick('es-MX'), 'es');
-  assert.equal(pick('zh-TW'), 'zh-TW');
-  assert.equal(pick('zh-Hant-HK'), 'zh-TW');
-  assert.equal(pick('zh-CN'), 'en');
-  assert.equal(pick('pt-PT'), 'pt-BR');
-  assert.equal(pick('ru'), 'ru');
   assert.equal(pick('uk-UA'), 'uk');
+  assert.equal(pick('uk'), 'uk');
+  for (const other of ['es-MX', 'zh-TW', 'pt-PT', 'ru', 'ar']) assert.equal(pick(other), 'en', other);
   assert.equal(pick('fr'), 'en');
 });
 
-test('Spanish and Traditional Chinese render', () => {
-  assert.match(render('es', running({phase: 'download', subject: 'Caddy', unit: 'bytes', done: MB, total: 2 * MB})), /Descargando Caddy/);
-  assert.match(render('zh-TW', running({phase: 'packages-install', unit: 'ratio', done: 1, total: 2})), /正在安裝套件/);
+test('Ukrainian renders the package steps', () => {
+  assert.match(render('uk', running({phase: 'packages-install', unit: 'ratio', done: 1, total: 2})), /Встановлення пакетів/);
 });
 
 // ---- the mock phone ----------------------------------------------------------------------------

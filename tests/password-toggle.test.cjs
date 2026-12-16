@@ -56,14 +56,13 @@ test('the toggle is a type=button with aria-label and aria-pressed, and toggles 
 });
 
 test('it is added once per field and localized', () => {
-  const {ctx} = load('pt-BR');
+  const {ctx} = load('uk');
   assert.equal(vm.runInContext("addPasswordToggle($('#password'))", ctx), null, 'already added at load');
-  assert.equal(vm.runInContext("passwordToggleCopy['pt-BR']", ctx), 'Mostrar senha');
-  assert.equal(vm.runInContext("passwordToggleCopy.ru", ctx), 'Показать пароль');
-  const ar = load('ar', []);
+  assert.equal(vm.runInContext("passwordToggleCopy.uk", ctx), 'Показати пароль');
+  const uk = load('uk', []);
   const input = el('input');
-  const b = vm.runInContext('addPasswordToggle', ar.ctx)(input);
-  assert.equal(b.dir, 'rtl');
+  const b = vm.runInContext('addPasswordToggle', uk.ctx)(input);
+  assert.equal(b.dir, 'ltr');
   assert.equal(load('fr').ctx && vm.runInContext("passwordToggleCopy.en", load('fr').ctx), 'Show password');
 });
 

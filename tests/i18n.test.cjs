@@ -1,5 +1,5 @@
-// Localization guards: the English catalogue is the key set; Brazilian Portuguese and Arabic
-// must translate every key without changing placeholders. Migrated screens must not carry
+// Localization guards: the English catalogue is the key set; Ukrainian must translate every
+// key without changing placeholders. Migrated screens must not carry
 // hardcoded UI text. See docs/i18n.md.
 "use strict";
 const { test } = require("node:test");
@@ -9,11 +9,6 @@ const path = require("node:path");
 
 const root = path.join(__dirname, "..");
 const EN = path.join(root, "app/src/main/res/values/strings.xml");
-const PT = path.join(root, "app/src/main/res/values-pt-rBR/strings.xml");
-const AR = path.join(root, "app/src/main/res/values-ar/strings.xml");
-const ZH_TW = path.join(root, "app/src/main/res/values-zh-rTW/strings.xml");
-const ES = path.join(root, "app/src/main/res/values-es/strings.xml");
-const RU = path.join(root, "app/src/main/res/values-ru/strings.xml");
 const UK = path.join(root, "app/src/main/res/values-uk/strings.xml");
 
 function read(file) {
@@ -79,94 +74,6 @@ test("plural guards allow locale-specific forms and require a fallback", () => {
   assert.throws(() => assertPluralCatalog(en, pl, "pl"), /needs an other form/);
 });
 
-test("Portuguese translates every English string", () => {
-  const en = catalog(read(EN)).strings;
-  const pt = catalog(read(PT)).strings;
-  const missing = [...en.keys()].filter((k) => !pt.has(k));
-  const extra = [...pt.keys()].filter((k) => !en.has(k));
-  assert.deepEqual(missing, [], `missing pt-BR strings: ${missing.join(", ")}`);
-  assert.deepEqual(extra, [], `unknown pt-BR strings: ${extra.join(", ")}`);
-  for (const [key, body] of pt) {
-    assert.ok(body.trim().length > 0, `${key} is empty`);
-    assert.deepEqual(placeholders(body), placeholders(en.get(key)), `${key} changed its placeholders`);
-  }
-});
-
-test("Portuguese plurals preserve arguments in the forms the locale uses", () => {
-  assertPluralCatalog(catalog(read(EN)).plurals, catalog(read(PT)).plurals, "pt-BR");
-});
-
-test("Arabic translates every English string", () => {
-  const en = catalog(read(EN)).strings;
-  const ar = catalog(read(AR)).strings;
-  const missing = [...en.keys()].filter((k) => !ar.has(k));
-  const extra = [...ar.keys()].filter((k) => !en.has(k));
-  assert.deepEqual(missing, [], `missing ar strings: ${missing.join(", ")}`);
-  assert.deepEqual(extra, [], `unknown ar strings: ${extra.join(", ")}`);
-  for (const [key, body] of ar) {
-    assert.ok(body.trim().length > 0, `${key} is empty`);
-    assert.deepEqual(placeholders(body), placeholders(en.get(key)), `${key} changed its placeholders`);
-  }
-});
-
-test("Arabic plurals cover every category the locale uses", () => {
-  const ar = catalog(read(AR)).plurals;
-  assertPluralCatalog(catalog(read(EN)).plurals, ar, "ar");
-  const categories = new Intl.PluralRules("ar").resolvedOptions().pluralCategories.sort();
-  for (const [key, forms] of ar) assert.deepEqual([...forms.keys()].sort(), categories, `${key} needs every Arabic plural form`);
-});
-
-test("Traditional Chinese translates every English string", () => {
-  const en = catalog(read(EN)).strings;
-  const zh = catalog(read(ZH_TW)).strings;
-  const missing = [...en.keys()].filter((k) => !zh.has(k));
-  const extra = [...zh.keys()].filter((k) => !en.has(k));
-  assert.deepEqual(missing, [], `missing zh-TW strings: ${missing.join(", ")}`);
-  assert.deepEqual(extra, [], `unknown zh-TW strings: ${extra.join(", ")}`);
-  for (const [key, body] of zh) {
-    assert.ok(body.trim().length > 0, `${key} is empty`);
-    assert.deepEqual(placeholders(body), placeholders(en.get(key)), `${key} changed its placeholders`);
-  }
-});
-
-test("Traditional Chinese plurals use the locale's single category", () => {
-  assertPluralCatalog(catalog(read(EN)).plurals, catalog(read(ZH_TW)).plurals, "zh-TW");
-});
-
-test("Spanish translates every English string", () => {
-  const en = catalog(read(EN)).strings;
-  const es = catalog(read(ES)).strings;
-  const missing = [...en.keys()].filter((k) => !es.has(k));
-  const extra = [...es.keys()].filter((k) => !en.has(k));
-  assert.deepEqual(missing, [], `missing es strings: ${missing.join(", ")}`);
-  assert.deepEqual(extra, [], `unknown es strings: ${extra.join(", ")}`);
-  for (const [key, body] of es) {
-    assert.ok(body.trim().length > 0, `${key} is empty`);
-    assert.deepEqual(placeholders(body), placeholders(en.get(key)), `${key} changed its placeholders`);
-  }
-});
-
-test("Spanish plurals use one and other", () => {
-  assertPluralCatalog(catalog(read(EN)).plurals, catalog(read(ES)).plurals, "es");
-});
-
-test("Russian translates every English string", () => {
-  const en = catalog(read(EN)).strings;
-  const ru = catalog(read(RU)).strings;
-  const missing = [...en.keys()].filter((k) => !ru.has(k));
-  const extra = [...ru.keys()].filter((k) => !en.has(k));
-  assert.deepEqual(missing, [], `missing ru strings: ${missing.join(", ")}`);
-  assert.deepEqual(extra, [], `unknown ru strings: ${extra.join(", ")}`);
-  for (const [key, body] of ru) {
-    assert.ok(body.trim().length > 0, `${key} is empty`);
-    assert.deepEqual(placeholders(body), placeholders(en.get(key)), `${key} changed its placeholders`);
-  }
-});
-
-test("Russian plurals use the locale's categories", () => {
-  assertPluralCatalog(catalog(read(EN)).plurals, catalog(read(RU)).plurals, "ru");
-});
-
 test("Ukrainian translates every English string", () => {
   const en = catalog(read(EN)).strings;
   const uk = catalog(read(UK)).strings;
@@ -193,15 +100,6 @@ test("Ukrainian copy has no Russian-only letters", () => {
   for (const [key, forms] of plurals) for (const [q, body] of forms) assert.doesNotMatch(body, /[ыэъёЫЭЪЁ]/, `${key}.${q} contains Russian-only letters`);
 });
 
-test("Arabic is laid out right to left with digits that can be typed elsewhere", () => {
-  const manifest = read(path.join(root, "app/src/main/AndroidManifest.xml"));
-  const core = read(path.join(root, "app/src/main/java/dev/homedroid/LocaleCore.kt"));
-  assert.match(manifest, /android:supportsRtl="true"/);
-  assert.match(core, /const val ARABIC_TAG = "ar-u-nu-latn"/);
-  // Ports, addresses and commands stay in Western digits inside the Arabic copy too.
-  for (const [key, body] of catalog(read(AR)).strings) assert.doesNotMatch(body, /[\u0660-\u0669]/, `${key} uses Arabic-Indic digits`);
-});
-
 test("navigation uses the target activity as the selected tab identity", () => {
   const sourceDir = path.join(root, "app/src/main/java/dev/homedroid");
   assert.match(read(path.join(sourceDir, "MobileUi.kt")), /val on = target == selected/);
@@ -213,19 +111,14 @@ test("navigation uses the target activity as the selected tab identity", () => {
 test("language preference only offers shipped catalogues", () => {
   const core = read(path.join(root, "app/src/main/java/dev/homedroid/LocaleCore.kt"));
   const config = read(path.join(root, "app/src/main/java/dev/homedroid/Config.kt"));
-  assert.match(core, /val offered = listOf\(SYSTEM, ENGLISH, PORTUGUESE_BRAZIL, ARABIC, TRADITIONAL_CHINESE, SPANISH, RUSSIAN, UKRAINIAN\)/);
+  assert.match(core, /val offered = listOf\(SYSTEM, ENGLISH, UKRAINIAN\)/);
   assert.match(core, /const val DEFAULT = ENGLISH/);
-  assert.match(config, /prefs\.getString\("language", LocaleCore\.DEFAULT\)/);
-  assert.ok(fs.existsSync(PT), "values-pt-rBR/strings.xml is missing");
-  assert.ok(fs.existsSync(AR), "values-ar/strings.xml is missing");
-  assert.ok(fs.existsSync(ZH_TW), "values-zh-rTW/strings.xml is missing");
-  assert.match(core, /const val TRADITIONAL_CHINESE = "zh-TW"/);
-  assert.ok(fs.existsSync(ES), "values-es/strings.xml is missing");
-  assert.match(core, /const val SPANISH = "es"/);
-  assert.ok(fs.existsSync(RU), "values-ru/strings.xml is missing");
-  assert.match(core, /const val RUSSIAN = "ru"/);
-  assert.ok(fs.existsSync(UK), "values-uk/strings.xml is missing");
   assert.match(core, /const val UKRAINIAN = "uk"/);
+  assert.match(config, /prefs\.getString\("language", LocaleCore\.DEFAULT\)/);
+  assert.ok(fs.existsSync(UK), "values-uk/strings.xml is missing");
+  // English and Ukrainian are the only catalogues: no other values-<language> folder is shipped.
+  const folders = fs.readdirSync(path.join(root, "app/src/main/res")).filter((d) => /^values-[a-z]{2}(-r[A-Z]{2})?$/.test(d));
+  assert.deepEqual(folders, ["values-uk"]);
 });
 
 test("migrated screens carry no hardcoded UI text", () => {
@@ -263,26 +156,13 @@ test("migrated screens carry no hardcoded UI text", () => {
   }
 });
 
-test("website locale routes expose a scalable language selector", () => {
-  const pages = [
-    ["site/index.html", 'lang="en"', 'href="/pt-br/"'],
-    ["site/faq/index.html", 'lang="en"', 'href="/pt-br/faq/"'],
-    ["site/pt-br/index.html", 'lang="pt-BR"', 'href="/"'],
-    ["site/pt-br/faq/index.html", 'lang="pt-BR"', 'href="/faq/"'],
-    ["site/community/index.html", 'lang="en"', 'href="/pt-br/community/"'],
-    ["site/pt-br/community/index.html", 'lang="pt-BR"', 'href="/community/"'],
-    ["site/ru/index.html", 'lang="ru"', 'href="/"'],
-    ["site/ru/faq/index.html", 'lang="ru"', 'href="/faq/"'],
-    ["site/ru/community/index.html", 'lang="ru"', 'href="/community/"'],
-  ];
-  for (const [file, language, alternate] of pages) {
+test("the website is English only and links to no removed language route", () => {
+  for (const file of ["site/index.html", "site/faq/index.html", "site/community/index.html"]) {
     const html = read(path.join(root, file));
-    assert.ok(html.includes(`<html ${language}`), `${file} has wrong document language`);
-    assert.match(html, /class="nav-language"/, `${file} has no language selector`);
-    assert.ok(html.includes(alternate), `${file} does not link to its alternate locale`);
+    assert.ok(html.includes('<html lang="en"'), `${file} has wrong document language`);
+    assert.doesNotMatch(html, /href="\/(pt-br|ru)\//, `${file} links to a removed language route`);
+    assert.doesNotMatch(html, /hreflang="(pt-BR|ru)"/, `${file} announces a removed language`);
   }
-  const englishFaq = read(path.join(root, "site/faq/index.html"));
-  const portugueseFaq = read(path.join(root, "site/pt-br/faq/index.html"));
-  assert.doesNotMatch(englishFaq, /Is Homedroid available in Portuguese/i);
-  assert.doesNotMatch(portugueseFaq, /O Homedroid está disponível em português/i);
+  for (const dir of ["site/pt-br", "site/ru"]) assert.ok(!fs.existsSync(path.join(root, dir)), `${dir} should be gone`);
+  assert.doesNotMatch(read(path.join(root, "site/sitemap.xml")), /\/(pt-br|ru)\//);
 });

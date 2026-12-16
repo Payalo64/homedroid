@@ -80,12 +80,14 @@ must be internationalizable from its first change.** Do not add visible copy as 
 to translate it later.
 
 - Android: add every visible string to the English base resources and the matching resource file
-  under each supported locale (currently `values-pt-rBR/`) in the same change. This includes
+  under each supported locale (currently `values-uk/`) in the same change. This includes
   `strings.xml`, widget/manifest labels, descriptions and accessibility text; use `getString(R.string.key)`
   or `resources.getQuantityString(...)` at call sites. English is the source catalogue and fallback;
-  a fresh app defaults to English, and PT-BR remains selectable.
+  a fresh app defaults to English, and Ukrainian remains selectable. English and Ukrainian are the
+  only shipped languages; do not add another locale folder or catalogue column without a full translation.
 - Website and web UI: put copy in the surface's locale catalogue/locale route and provide the same
-  UI in English and PT-BR for any new or changed page/component. Follow the route/catalogue pattern
+  UI in English and Ukrainian for any new or changed dashboard or Direct Share page/component (the
+  public website is English only). Follow the route/catalogue pattern
   documented in `docs/i18n.md`; keep the language selector, canonical URLs and `hreflang` links in
   sync. Do not create language-specific FAQ questions as a substitute for locale selection.
 - Keep all supported catalogues in parity for keys, placeholders, plurals and accessible names;
@@ -153,7 +155,7 @@ When changing `apps.json`, `media-stack.sh`, or module endpoints:
    relevant catalog tests. Bundle its dashboard logo under `app/src/main/assets/module-icons/<id>.png`
    (and list it in `MODULE_LOGOS` in `dashboard.html`, `THIRD_PARTY.md`, and `app/src/main/assets/module-icons/LICENSES.txt`).
    Update the README service and resource tables and describe first-run setup, media paths and
-   access requirements. Keep the English and PT-BR homepage copy in sync and follow `docs/i18n.md`
+   access requirements. Keep the English homepage copy in sync and follow `docs/i18n.md`
    for any Android or dashboard strings.
 3. **Exercise the shipped install path.** Use `tools/setup-dev.sh --emulator` if needed, then
    `source tools/dev.sh && ./gradlew assembleDebug`. Install the debug APK on a test emulator,

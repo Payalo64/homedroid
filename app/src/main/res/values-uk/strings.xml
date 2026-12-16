@@ -177,15 +177,10 @@
     <string name="lock_use_pin">Використати PIN</string>
 
     <string name="settings_language">Мова</string>
-    <string name="settings_language_body">Мова головних екранів застосунку на телефоні. Типово вибрано англійську; також доступні Português (Brasil), العربية, 繁體中文（台灣）, Español, Русский і Українська. Довідкові сторінки поки англійською, частину екранів телефона ще не перекладено.</string>
+    <string name="settings_language_body">Мова головних екранів застосунку на телефоні: English або українська. Типово вибрано англійську; «Системна» відповідає мові телефона. Довідкові сторінки поки англійською, частину екранів телефона ще не перекладено.</string>
     <string name="settings_language_follows">Системна мова відповідає мові телефона (%1$s).</string>
     <string name="settings_language_system">Системна</string>
     <string name="settings_language_english">English</string>
-    <string name="settings_language_portuguese">Português (Brasil)</string>
-    <string name="settings_language_arabic">العربية</string>
-    <string name="settings_language_chinese">繁體中文（台灣）</string>
-    <string name="settings_language_spanish">Español</string>
-    <string name="settings_language_russian">Русский</string>
     <string name="settings_language_ukrainian">Українська</string>
     <string name="settings_display">Екран</string>
     <string name="settings_theme">Тема</string>

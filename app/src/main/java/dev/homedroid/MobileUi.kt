@@ -63,12 +63,12 @@ enum class Trailing { None, Chevron, External }
 /**
  * Per-app language without AppCompat: a screen is built on a context whose configuration
  * carries the chosen locale, so every `getString` and layout inflation uses it.
- * "Follow the phone" returns the base context untouched, except Arabic phones (Western digits)
- * and Chinese phones (the zh-TW catalogue or English fallback; see [LocaleCore.followed]).
+ * "Follow the phone" returns the base context untouched: Android then picks Ukrainian on a
+ * Ukrainian phone and English everywhere else.
  */
 object AppLocale {
     fun wrap(base: Context, pref: String): Context {
-        val tag = LocaleCore.tag(pref) ?: LocaleCore.followed(Locale.getDefault()) ?: return base
+        val tag = LocaleCore.tag(pref) ?: return base
         val locale = Locale.forLanguageTag(tag)
         val config = Configuration()
         config.setLocale(locale)

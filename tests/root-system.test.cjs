@@ -8,7 +8,7 @@ const {rootPage, STATUS, COPY} = require('./root-dashboard.test.cjs');
 const {createMockServer} = require('./dashboard-mock/server.cjs');
 const html = fs.readFileSync('app/src/main/assets/dashboard.html', 'utf8').replace(/\r\n/g, '\n');
 
-const LOCALES = ['en', 'pt-BR', 'ar', 'ru', 'uk'];
+const LOCALES = ['en', 'uk'];
 const IDS = ['keep-alive', 'cpu', 'reboot'];
 const placeholders = text => [...String(text).matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort().join(',');
 const plain = x => JSON.parse(JSON.stringify(x));
@@ -65,7 +65,7 @@ test('keep-alive shows the adb commands for the real package, as copyable text',
 });
 
 test('keep-alive is drawn in every language', async () => {
-  for (const [lang, locale] of [['pt-BR', 'pt-BR'], ['ar', 'ar'], ['ru', 'ru'], ['uk', 'uk']]) {
+  for (const [lang, locale] of [['uk', 'uk']]) {
     const h = card(await page('keep-alive', {}, {language: lang}), 'keep-alive');
     assert.ok(h.includes(rootPage(lang).P.ROOT_UI['keep-alive'].copy[locale].title), locale);
   }
@@ -93,7 +93,7 @@ test('cpu: says what to do before a scan, and when a phone offers a single gover
   assert.ok(one.includes('translate="no">schedutil</bdi>'));
   const saved = card(await page('cpu', {settings: {governor: 'interactive'}, status: {governors: ['schedutil'], scanned: 5, policies: [{name: 'policy0', current: 'schedutil', available: ['schedutil']}]}}), 'cpu');
   assert.match(saved, /<option value="interactive" selected>/, 'a saved governor stays selectable');
-  for (const lang of ['pt-BR', 'ar', 'ru', 'uk']) assert.doesNotMatch(card(await page('cpu', {}, {language: lang}), 'cpu'), /[{}]/);
+  for (const lang of ['uk']) assert.doesNotMatch(card(await page('cpu', {}, {language: lang}), 'cpu'), /[{}]/);
 });
 
 const DAYS = [1, 3, 5];
@@ -128,14 +128,15 @@ test('reboot: the schedule form posts time, days and minimum uptime', async () =
   assert.deepEqual(plain(p.calls.at(-1)), ['root/reboot', 'POST', {settings: {time: '06:15', days: [0, 6], minUptimeHours: 24}}]);
 });
 
-test('reboot: an English locale draws weekday names in the form, Arabic is right to left', async () => {
+test('reboot: an English locale draws weekday names in the form, and the dialog follows the page language', async () => {
   const en = await page('reboot', {status: {days: [0]}});
   en.ACT.rtRebootEdit();
   assert.match(en.dialogs.at(-1).body, /Sunday/); assert.match(en.dialogs.at(-1).body, /Saturday/);
-  const ar = await page('reboot', {status: {days: [0]}}, {language: 'ar'});
-  ar.ACT.rtRebootEdit();
-  assert.equal(ar.dialogs.at(-1).locale, 'ar');
-  assert.equal(ar.dialogs.at(-1).title, COPY.ar && ar.P.ROOT_UI.reboot.copy.ar.title);
+  const uk = await page('reboot', {status: {days: [0]}}, {language: 'uk'});
+  uk.ACT.rtRebootEdit();
+  assert.equal(uk.dialogs.at(-1).locale, 'uk');
+  assert.equal(uk.dialogs.at(-1).title, uk.P.ROOT_UI.reboot.copy.uk.title);
+  assert.equal(uk.dialogs.at(-1).title, 'Перезавантаження за розкладом');
 });
 
 async function mock(t) {

@@ -13,8 +13,6 @@
 ![Android 8+](https://img.shields.io/badge/Android-8%2B-3ddc84)
 ![No root](https://img.shields.io/badge/root-not%20needed-00e5ff)
 
-**[English](README.md) | [العربية](README.ar.md) | [繁體中文（台灣）](README.zh-TW.md)**
-
 **[Website](https://homedroid.seltiv.com/) · [Video guides](https://homedroid.seltiv.com/guides/) · [Download 1.3.0](https://github.com/sudiptacmd/homedroid/releases/tag/v1.3.0) · [Desktop companion](#homedroid-desktop) · [Send feedback](https://github.com/sudiptacmd/homedroid/issues/new/choose)**
 
 That phone in your drawer still has a CPU, a camera, Wi-Fi and storage. It can do more than
@@ -332,17 +330,12 @@ The phone app follows your wallpaper colours on Android 12+, or uses light, dark
 black themes. An idle Overview can become a dim, drifting clock. App lock protects the phone
 interface with a PIN or biometrics.
 
-**Languages.** The phone app starts in English. Its Overview, Settings, shared chrome and app-lock
-screens are also available in Brazilian Portuguese, Arabic, Traditional Chinese (Taiwan), Spanish,
-Russian and Ukrainian.
-Arabic uses a right-to-left layout. Choose **Settings → Language** to switch languages or follow
-the phone. English is the source catalogue and fallback. Direct Share, module search, selected module dialogs and the
-Battery guard and IR blaster pages, the Settings Diagnostics card and the "Keep logs in memory only" setting follow the browser language in English, Brazilian Portuguese, Arabic, Russian and Ukrainian. Most of
-the dashboard, app library, widget content and in-app help remain in English. The website has
-English, Brazilian Portuguese and Russian routes; the [Traditional Chinese README](README.zh-TW.md) covers
-the shipped phone-app translation and its current limits.
-The website homepage, FAQ, and community gallery are available in English and
-Brazilian Portuguese and Russian through the language selector.
+**Languages.** Homedroid ships in English and Ukrainian. The phone app starts in English; choose
+**Settings → Language** to switch to Українська or to follow the phone (a Ukrainian phone gets
+Ukrainian, any other gets English). Its Overview, Settings, shared chrome and app-lock screens are
+translated. The web dashboard and Direct Share follow the browser language: Ukrainian in a Ukrainian
+browser, English otherwise. Module descriptions from the catalogue, the app library, widget content,
+in-app help and the website remain in English.
 Coverage and the translation rules are in [docs/i18n.md](docs/i18n.md).
 
 The dashboard ships inside the APK, so it works on your LAN without internet access. Pick
@@ -846,7 +839,7 @@ and redirects are not followed. The addresses can hold a token, so they stay on 
 dashboard shows only the host, and to change one you type it again. A request the plug doesn't
 answer is repeated every two minutes for as long as it takes. A plug that can't be reached
 while it is off still lets the battery run down, so prefer one on your own network. The page
-follows the browser language (English, Brazilian Portuguese, Arabic, Russian, Ukrainian).
+follows the browser language (English or Ukrainian).
 
 **Wake on LAN** sends magic packets to saved computers from wherever you can reach the
 dashboard. **Network tools** run on the phone: discovery, ping, traceroute, DNS, nmap, HTTP
@@ -862,7 +855,7 @@ shows a Home Assistant snippet. From scripts and Home Assistant, `POST /api/ir/t
 (microseconds, alternating on and off, starting with on) or `{"pronto": "0000 006D …"}` (a learned Pronto hex code).
 `GET /api/ir` reports availability and the frequency ranges. Requests are checked strictly (frequency inside the
 emitter's ranges, or 30–60 kHz if it does not report any; 1 to 1024 values of 1 to 1,000,000 microseconds; at most 2 seconds in
-total) and sent one at a time. The page follows the browser language (English, Brazilian Portuguese, Arabic, Russian, Ukrainian).
+total) and sent one at a time. The page follows the browser language (English or Ukrainian).
 This module has only been tested with unit tests and the dashboard mock; the emulator has no IR emitter, so it
 still needs a check on a phone that has one.
 

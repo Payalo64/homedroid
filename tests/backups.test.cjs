@@ -24,7 +24,7 @@ function load(language) {
   return ctx.api;
 }
 const EN = load('en');
-const LOCALES = [['en-US', 'en'], ['pt-BR', 'pt-BR'], ['ar-SA', 'ar'], ['ru-RU', 'ru'], ['uk-UA', 'uk']];
+const LOCALES = [['en-US', 'en'], ['uk-UA', 'uk']];
 
 test('markers are present and the page is wired into the dashboard', () => {
   assert.ok(helpers.length > 200 && pageCode.length > 1000);
@@ -93,25 +93,22 @@ test('every phrase the page can show has a row in all four languages', () => {
 });
 
 test('composed sentences translate and keep their placeholders', () => {
-  const pt = load('pt-BR'), ru = load('ru'), ar = load('ar');
+  const uk = load('uk');
   assert.equal(EN.t('Every day at %1', '03:00'), 'Every day at 03:00');
-  assert.equal(pt.t('Every day at %1', '03:00'), 'Todos os dias às 03:00');
-  assert.equal(ru.t('On %1 at %2', 'пн, пт', '04:15'), 'пн, пт в 04:15');
-  assert.match(ar.t('On %1 at %2', 'Mon', '04:15'), /Mon.*04:15/);
-  assert.equal(pt.t('%1 free', '12.0 GB'), '12.0 GB livres');
+  assert.equal(uk.t('Every day at %1', '03:00'), 'Щодня о 03:00');
+  assert.equal(uk.t('On %1 at %2', 'пн, пт', '04:15'), 'пн, пт о 04:15');
+  assert.equal(uk.t('%1 free', '12.0 GB'), 'вільно 12.0 GB');
 });
 
-test('weekday names and times follow the page language, with Western digits in Arabic', () => {
+test('weekday names and times follow the page language', () => {
   assert.equal(EN.bkDayName(1, 'en'), 'Mon'); assert.equal(EN.bkDayName(7, 'en'), 'Sun');
-  assert.match(EN.bkDayName(1, 'pt-BR'), /seg/i); assert.match(EN.bkDayName(1, 'ru'), /пн/i); assert.match(EN.bkDayName(1, 'ar'), /الاثنين/);
+  assert.match(EN.bkDayName(1, 'uk'), /пн/i);
   const now = Date.UTC(2026, 11, 16, 12, 0, 0);
   assert.equal(EN.bkAgo(now - 10_000, now, 'en'), 'now');
   assert.equal(EN.bkAgo(now - 5 * 60_000, now, 'en'), '5 minutes ago');
   assert.equal(EN.bkAgo(now - 3 * 3_600_000, now, 'en'), '3 hours ago');
   assert.equal(EN.bkAgo(now - 86_400_000, now, 'en'), 'yesterday');
-  assert.match(EN.bkAgo(now - 5 * 60_000, now, 'pt-BR'), /5 minutos/);
-  assert.match(EN.bkAgo(now - 5 * 60_000, now, 'ar'), /5/);
-  assert.doesNotMatch(EN.bkAgo(now - 5 * 60_000, now, 'ar') + EN.bkWhen(now, 'ar'), /[٠-٩]/);
+  assert.match(EN.bkAgo(now - 5 * 60_000, now, 'uk'), /5 хвилин/);
 });
 
 /** The page section in node:vm with a small stand-in DOM, talking to [calls] instead of the phone. */
@@ -177,7 +174,7 @@ test('the page is drawn in each language: status, form, results and where backup
 });
 
 test('names and paths are marked as data so they are never translated', async () => {
-  const p = page('ru-RU'); await p.P.renderBackups();
+  const p = page('uk-UA'); await p.P.renderBackups();
   const form = p.nodes['#bkForm'].innerHTML, results = p.nodes['#bkResults'].innerHTML;
   assert.match(form, /<span translate="no">Jellyfin<\/span>/);
   assert.match(results, /<div class="title ellipsis" translate="no">Jellyfin<\/div>/);
@@ -207,7 +204,7 @@ test('the form is left alone while being edited, and comes back after saving or 
 });
 
 test('saving sends the form as the phone expects it, and Back up now saves first', async () => {
-  const p = page('pt-BR');
+  const p = page('uk-UA');
   await p.P.renderBackups();
   const values = {enabled: true, modules: ['jellyfin'], volume: '/storage/7A1B-22F0', folder: 'Backups', kind: 'weekly', days: [2, 4], time: '04:00', keep: '10', library: true};
   p.P.bkValues = () => values; // the form is not a real DOM here
@@ -267,8 +264,8 @@ test('Restore asks for the typed module name first, then starts the job', async 
   // A module that is not installed is asked for by its catalogue name.
   await p.ACT.bkRestore({dataset: {id: 'sonarr', file: 'sonarr-20260101T000000Z.hdmove'}});
   assert.equal(p.asks.at(-1).input.placeholder, 'Sonarr');
-  const ru = page('ru-RU'); ru.box.answer = null; await ru.P.renderBackups();
-  await ru.ACT.bkRestore(b); assert.equal(ru.asks[0].title, 'Восстановить «Jellyfin»?');
+  const uk = page('uk-UA'); uk.box.answer = null; await uk.P.renderBackups();
+  await uk.ACT.bkRestore(b); assert.equal(uk.asks[0].title, 'Відновити Jellyfin?');
 });
 
 test('a failure from the phone is shown as a toast', async () => {

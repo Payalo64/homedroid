@@ -37,15 +37,15 @@ test('the Mosquitto card localizes connection details and reads them on demand',
   const dialog = {showModal() { this.open = true; }};
   const ctx = vm.createContext({
     esc: s => String(s ?? '').replaceAll('<', '&lt;'), icon: () => '', badge: () => '', GUIDES: {},
-    hostFor: () => 'remote-phone.local', toast: message => errors.push(message), navigator: {language: 'pt-BR'},
+    hostFor: () => 'remote-phone.local', toast: message => errors.push(message), navigator: {language: 'uk-UA'},
     api: async path => { requests.push(path); return {port: 18830, username: 'homedroid', password: '<secret>'}; },
     $: selector => selector === '#modal' ? dialog : form,
   });
   vm.runInContext(script.slice(start, end), ctx);
   const card = vm.runInContext(`modules = {job: {running: false}}; modCard({id: 'mosquitto', name: 'Eclipse Mosquitto',
     kind: 'app', installed: true, enabled: true, port: 18830, openable: false, hasConnection: true})`, ctx);
-  assert.match(card, /Broker MQTT.*automação residencial/);
-  assert.match(card, /Dados de conexão/);
+  assert.match(card, /Брокер MQTT.*розумного дому/);
+  assert.match(card, /Дані підключення/);
   assert.doesNotMatch(card, />Open</);
   assert.deepEqual(requests, []);
   const action = script.slice(script.indexOf('  modConnection: b =>'), script.indexOf('  async updateMod(b)'));
@@ -53,7 +53,7 @@ test('the Mosquitto card localizes connection details and reads them on demand',
   assert.deepEqual(requests, ['modules/mosquitto/connection']);
   assert.equal(dialog.open, true);
   assert.match(form.innerHTML, /remote-phone\.local/);
-  assert.match(form.innerHTML, /Senha padrão/);
+  assert.match(form.innerHTML, /Типовий пароль/);
   assert.match(form.innerHTML, /&lt;secret>/);
   assert.deepEqual(errors, []);
   dialog.onclose();
@@ -471,14 +471,14 @@ test('pending loginSetup shows Set up login, hides Open on both LAN and loopback
   });
   assert.match(ctx.exports.htmlCalls.get('#ovServices'), /http:\/\/192\.168\.1\.50:13378/);
 
-  // PT-BR card & appLoginDialog copy + cleanup
-  const ptCtx = makeCtx('pt-BR');
+  // Ukrainian card & appLoginDialog copy + cleanup
+  const ptCtx = makeCtx('uk-UA');
   ptCtx.exports.setModules({job: {running: false}, core: [], apps: [absPending]});
   const ptCard = ptCtx.exports.modCard(absPending);
-  assert.match(ptCard, /Ouça audiolivros e podcasts/);
-  assert.match(ptCard, /A reprodução direta usa pouca CPU/);
-  assert.match(ptCard, /a porta 13378 fica fechada/);
-  assert.match(ptCard, /Configurar login/);
+  assert.match(ptCard, /Слухайте аудіокниги й подкасти/);
+  assert.match(ptCard, /Пряме відтворення майже не навантажує процесор/);
+  assert.match(ptCard, /порт 13378 лишається закритим/);
+  assert.match(ptCard, /Налаштувати вхід/);
 
   const dlgSlice = script.slice(script.indexOf('function appLoginDialog(x)'), script.indexOf('async function setupAppLogin(b)'));
   const form = {
@@ -493,17 +493,17 @@ test('pending loginSetup shows Set up login, hides Open on both LAN and loopback
   const dialog = {returnValue: '', showModal() { this.open = true; }};
   const dlgCtx = vm.createContext({
     esc: s => String(s ?? ''),
-    navigator: {language: 'pt-BR'},
+    navigator: {language: 'uk-UA'},
     $: selector => selector === '#modal' ? dialog : form,
   });
   vm.runInContext(modSlice + '\n' + dlgSlice + '\nthis.appLoginDialog = appLoginDialog;', dlgCtx);
   const dlgPromise = dlgCtx.appLoginDialog(absPending);
   assert.equal(dialog.open, true);
-  assert.match(form.innerHTML, /Configurar login do Audiobookshelf/);
-  assert.match(form.innerHTML, /A porta 13378 fica fechada/);
-  assert.match(form.innerHTML, /Usuário/);
-  assert.match(form.innerHTML, /Confirmar senha/);
-  assert.match(form.innerHTML, /Criar login/);
+  assert.match(form.innerHTML, /Налаштувати вхід у Audiobookshelf/);
+  assert.match(form.innerHTML, /Порт 13378 лишається закритим/);
+  assert.match(form.innerHTML, /Ім’я користувача/);
+  assert.match(form.innerHTML, /Підтвердьте пароль/);
+  assert.match(form.innerHTML, /Створити вхід/);
   dialog.returnValue = 'ok';
   dialog.onclose();
   assert.deepEqual(JSON.parse(JSON.stringify(await dlgPromise)), {
@@ -661,7 +661,7 @@ test('the app route copy is translated for every dashboard locale', () => {
   const ctx = vm.createContext({});
   vm.runInContext(script.slice(start, end) + '\nthis.copy = tailscaleServeCopy;', ctx);
   const en = ctx.copy.en;
-  for (const locale of ['pt-BR', 'ar', 'ru', 'uk']) {
+  for (const locale of ['uk']) {
     assert.deepEqual(Object.keys(ctx.copy[locale]).sort(), Object.keys(en).sort(), `${locale} keys must match English`);
     for (const [key, value] of Object.entries(ctx.copy[locale])) {
       assert.ok(value.trim().length > 0, `${locale}.${key} is empty`);
@@ -687,7 +687,7 @@ test('turning an app Public asks first, in the dashboard language, and the hint 
     ask: async options => { asked.push(options); return {}; },
   });
   vm.runInContext(script.slice(start, end) + '\nthis.confirm = confirmPublicRoutes; this.copy = tailscaleServeCopy;', ctx);
-  for (const locale of ['en', 'pt-BR', 'ar', 'ru', 'uk']) assert.match(ctx.copy[locale].appRoutesHint, locale === 'en' ? /anyone on the internet/ : /\S/, locale);
+  for (const locale of ['en', 'uk']) assert.match(ctx.copy[locale].appRoutesHint, locale === 'en' ? /anyone on the internet/ : /\S/, locale);
   assert.match(ctx.copy.en.appRoutesHint, /Only choose it for apps with their own login/);
   // Already Public (jellyfin), switched off, or only Tailnet: no prompt.
   assert.equal(await ctx.confirm({appRoutes: {jellyfin: 'funnel', filex: 'tailnet', immich: 'off'}}), true);
@@ -696,10 +696,10 @@ test('turning an app Public asks first, in the dashboard language, and the hint 
   assert.equal(asked.length, 1);
   assert.match(asked[0].text, /Filex, Immich/);
   assert.equal(asked[0].danger, true);
-  language = 'pt-BR';
+  language = 'uk';
   await ctx.confirm({appRoutes: {filex: 'funnel'}});
-  assert.equal(asked[1].confirm, 'Tornar público');
-  assert.equal(asked[1].locale, 'pt-BR');
+  assert.equal(asked[1].confirm, 'Зробити публічним');
+  assert.equal(asked[1].locale, 'uk');
   vm.runInContext('ask = async () => null', ctx);
   assert.equal(await ctx.confirm({appRoutes: {filex: 'funnel'}}), false, 'cancelling must stop the save');
 });
@@ -809,16 +809,16 @@ test('direct-link paths tolerate percent-encoding', () => {
   assert.equal(soloContext({pathname: '/files%2Fx'}).soloTab, null);
   assert.equal(soloContext({pathname: '/%E0%A4%A'}).soloTab, null, 'a malformed escape must not throw');
 });
-test('direct-link copy has the same keys in English, Portuguese, Arabic and Russian, and the menu uses it', () => {
+test('direct-link copy has the same keys in English and Ukrainian, and the menu uses it', () => {
   const catalogue = vm.runInContext(`${soloSlice.slice(soloSlice.indexOf('const directLinkCopy'), soloSlice.indexOf('const directLinkText'))}\ndirectLinkCopy`, vm.createContext({}));
   const keys = Object.keys(catalogue.en).sort();
-  assert.deepEqual(Object.keys(catalogue).sort(), ['ar', 'en', 'pt-BR', 'ru', 'uk']);
-  for (const lang of ['pt-BR', 'ar', 'ru', 'uk']) assert.deepEqual(Object.keys(catalogue[lang]).sort(), keys, lang);
-  const t = soloContext({pathname: '/', language: 'pt-BR'});
+  assert.deepEqual(Object.keys(catalogue).sort(), ['en', 'uk']);
+  for (const lang of ['uk']) assert.deepEqual(Object.keys(catalogue[lang]).sort(), keys, lang);
+  const t = soloContext({pathname: '/', language: 'uk'});
   t.contextmenu({target: {closest: () => t.link('ai')}, preventDefault() {}});
-  assert.deepEqual([...t.menus[0].items].map(i => i.label), ['Abrir em nova guia', 'Copiar link direto']);
+  assert.deepEqual([...t.menus[0].items].map(i => i.label), ['Відкрити в новій вкладці', 'Скопіювати пряме посилання']);
   t.menus[0].items[1].run();
-  assert.equal(t.copied[0].what, 'Link direto copiado');
+  assert.equal(t.copied[0].what, 'Пряме посилання скопійовано');
 });
 
 test('the dashboard nav, its direct links and DirectLinksCore.kt list the same menus', () => {
@@ -962,7 +962,7 @@ test('the Tailscale card warns when another VPN app holds a tailnet address, in 
   const loggedIn = make('en')({status: {state: 'Running', ips: ['100.101.102.103'], peers: 0, peersOnline: 0, vpnConflict: {address: '100.90.80.70', key: 'conflictLoggedIn'}}});
   assert.match(loggedIn, /only reachable at Homedroid's own Tailscale address/);
   assert.doesNotMatch(make('en')({status: {state: 'Running', ips: [], peers: 0, peersOnline: 0}}), /Another VPN app/);
-  for (const [locale, word] of [['pt-BR', 'Outro app de VPN'], ['ar', 'تطبيق VPN آخر'], ['ru', 'Другое VPN-приложение']]) {
+  for (const [locale, word] of [['uk', 'Інший VPN-застосунок']]) {
     const html = make(locale)({status: {state: 'Running', ips: [], peers: 0, peersOnline: 0, vpnConflict: {address: '100.90.80.70', key: 'conflictLoggedIn'}}});
     assert.ok(html.includes(word) && html.includes('100.90.80.70'), locale);
   }
@@ -980,7 +980,7 @@ test('the first apk update that moves Alpine asks first, names the big jumps and
     ];
     const ctx = vm.createContext({
       navigator: {language}, esc: s => String(s).replaceAll('<', '&lt;'), modules: {core: [], job: {running: false}, apps, alpineMigration: migration},
-      moduleConnectionLocale: () => /^pt/i.test(language) ? 'pt-BR' : /^ar/i.test(language) ? 'ar' : /^ru/i.test(language) ? 'ru' : /^uk/i.test(language) ? 'uk' : 'en',
+      moduleConnectionLocale: () => /^uk/i.test(language) ? 'uk' : 'en',
       findMod: id => apps.find(a => a.id === id),
       ask: async o => { prompts.push(o); return answers.shift(); },
       api: async (path, options) => { calls.push({path, body: options.body && JSON.parse(JSON.stringify(options.body))}); },
@@ -1030,15 +1030,15 @@ test('the first apk update that moves Alpine asks first, names the big jumps and
   await t.ctx.ACT.updateMod({dataset: {id: 'adguard'}, disabled: false});
   assert.doesNotMatch(t.prompts[0].html, /Jellyfin 10/);
 
-  // Every locale of the module copy tables carries the whole dialog; Arabic is right to left.
+  // Every locale of the module copy tables carries the whole dialog.
   const copy = vm.runInContext('ALPINE_MIGRATION_COPY', t.ctx);
-  assert.deepEqual(Object.keys(copy).sort(), ['ar', 'en', 'pt-BR', 'ru', 'uk']);
+  assert.deepEqual(Object.keys(copy).sort(), ['en', 'uk']);
   for (const [loc, c] of Object.entries(copy)) {
     assert.deepEqual(Object.keys(c).sort(), Object.keys(copy.en).sort(), loc);
     assert.deepEqual(Object.keys(c.jump).sort(), ['adguard', 'ffmpeg', 'jellyfin'], loc);
     assert.match(c.title('3.25'), /3\.25/, loc); assert.match(c.confirm('3.25'), /3\.25/, loc);
   }
-  for (const [lang, loc] of [['pt-BR', 'pt-BR'], ['ar', 'ar'], ['ru-RU', 'ru'], ['uk-UA', 'uk']]) {
+  for (const [lang, loc] of [['uk-UA', 'uk']]) {
     t = setup(lang, pending, [null]);
     await t.ctx.ACT.updateMod({dataset: {id: 'adguard'}, disabled: false});
     assert.equal(t.prompts[0].locale, loc); assert.notEqual(t.prompts[0].title, copy.en.title('3.25'));

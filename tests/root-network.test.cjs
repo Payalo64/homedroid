@@ -9,7 +9,7 @@ const {createMockServer} = require('./dashboard-mock/server.cjs');
 const {rootPage, STATUS, COPY} = require('./root-dashboard.test.cjs');
 
 const html = fs.readFileSync('app/src/main/assets/dashboard.html', 'utf8').replace(/\r\n/g, '\n');
-const LOCALES = ['en', 'pt-BR', 'ar', 'ru', 'uk'];
+const LOCALES = ['en', 'uk'];
 const IDS = ['ports', 'repeater-routing'];
 const placeholders = text => [...String(text).matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort().join(',');
 const plain = x => JSON.parse(JSON.stringify(x));
@@ -64,12 +64,12 @@ test('ports: the three checkboxes follow the saved settings and the active mappi
 });
 
 test('ports: Save posts the three checkboxes as settings', async () => {
-  const p = await draw('pt-BR', {ports: {enabled: false, settings: {}}});
+  const p = await draw('uk', {ports: {enabled: false, settings: {}}});
   const boxes = {http: {checked: true}, https: {checked: false}, dns: {checked: true}};
   const cardEl = {querySelector: sel => boxes[/data-port="(\w+)"/.exec(sel)[1]]};
   await p.ACT.rtPortsSave({closest: sel => { assert.match(sel, /ports/); return cardEl; }});
   assert.deepEqual(plain(p.calls.at(-1)), ['root/ports', 'POST', {settings: {http: true, https: false, dns: true}}]);
-  assert.deepEqual(p.toasts.at(-1), [COPY['pt-BR'].toastSaved, false]);
+  assert.deepEqual(p.toasts.at(-1), [COPY.uk.toastSaved, false]);
 });
 
 test('ports: a rejected form shows the phone text in the page language', async () => {
@@ -99,10 +99,10 @@ test('repeater-routing: interface names from the phone are escaped', async () =>
   assert.ok(!card(p, 'repeater-routing').includes('<img'));
 });
 
-test('both blocks render in every locale (right to left in Arabic) without raw placeholders', async () => {
+test('both blocks render in every locale without raw placeholders', async () => {
   const over = {ports: {enabled: true, settings: {}, status: {mappings: [{proto: 'tcp', from: 80, to: 8080}], skipped: [{key: 'dns', reason: 'dns_off'}], applied: true, https: true}},
     'repeater-routing': {enabled: true, status: {state: 'routing', group: 'p2p0', upstream: 'wlan0', dns: '10.0.0.1', allowLan: false}}};
-  for (const language of ['en-US', 'pt-BR', 'ar-SA', 'ru-RU', 'uk-UA']) {
+  for (const language of ['en-US', 'uk-UA']) {
     const p = await draw(language, over);
     for (const id of IDS) assert.doesNotMatch(card(p, id), /\{(from|to|proto|group|upstream|dns)\}/, `${language} ${id}`);
     assert.equal(p.nodes['section[data-view="root"]'].dir, language.startsWith('ar') ? 'rtl' : 'ltr');

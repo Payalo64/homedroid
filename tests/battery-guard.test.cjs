@@ -13,7 +13,7 @@ const names = src => [...src.matchAll(/^(?:async )?(?:function|const) (\w+)/gm)]
 const ctx = vm.createContext({});
 vm.runInContext(html.slice(a, b) + `\nthis.api = {${names(html.slice(a, b))}};`, ctx);
 const H = ctx.api, plain = x => JSON.parse(JSON.stringify(x));
-const COPY = H.batteryGuardCopy, EN = COPY.en, LOCALES = ['en', 'pt-BR', 'ar', 'ru', 'uk'];
+const COPY = H.batteryGuardCopy, EN = COPY.en, LOCALES = ['en', 'uk'];
 const ON = 'http://192.168.1.50/relay/0?turn=on', OFF = 'http://192.168.1.50/relay/0?turn=off';
 const SECRET = 'https://ha.example.org/api/webhook/abc-123-secret';
 const placeholders = text => [...text.matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort().join(',');
@@ -27,7 +27,7 @@ test('markers are present and the page is wired into the dashboard', () => {
   assert.ok(html.includes('<symbol id="i-battery"'));
 });
 
-test('the four catalogues have the same keys and placeholders, and Arabic keeps Western digits', () => {
+test('the English and Ukrainian catalogues have the same keys and placeholders', () => {
   assert.deepEqual(Object.keys(COPY), LOCALES);
   const keys = Object.keys(EN);
   assert.ok(keys.length > 60);
@@ -38,7 +38,6 @@ test('the four catalogues have the same keys and placeholders, and Arabic keeps 
       assert.equal(placeholders(COPY[locale][k]), placeholders(EN[k]), `${locale}.${k} placeholders`);
     }
   }
-  for (const k of keys) assert.doesNotMatch(COPY.ar[k], /[٠-٩۰-۹]/, `ar.${k}`);
   // Everything the page looks up exists: states, API error codes and request results.
   for (const s of Object.values(H.BG_STATES)) assert.ok(EN[s.label], s.label);
   for (const k of [...Object.values(H.BG_ERRORS), ...Object.values(H.BG_OUTCOMES)]) assert.ok(EN[k], k);
@@ -46,7 +45,7 @@ test('the four catalogues have the same keys and placeholders, and Arabic keeps 
   const code = html.slice(a, pageEnd).replace(/const batteryGuardCopy = \{[\s\S]*?\n\};\n/, '');
   for (const k of keys) assert.ok(new RegExp(`\\b(?:c|copy|bgCopy)\\.${k}\\b|'${k}'`).test(code), `unused key ${k}`);
   for (const [, k] of code.matchAll(/\b(?:c|copy|bgCopy)\.(\w+)\b/g)) assert.ok(k in EN, `missing key ${k}`);
-  // The module card is translated from the same three languages.
+  // The module card is translated into the same languages.
   const mod = html.match(/\n  battery: \{\n([\s\S]*?)\n  \},\n/)[1];
   for (const locale of LOCALES) assert.match(mod, new RegExp(`(?:'${locale}'|${locale}): \\{name: '[^']+', description: '[^']+', note: '[^']+', open: '[^']+', setUp: '[^']+'\\}`), locale);
 });
@@ -64,8 +63,7 @@ test('every state has a badge and a sentence in every language', () => {
   assert.match(H.bgSummary({...base, state: 'waiting', battery: {level: 29, charging: false}}, EN), /switch on/);
   assert.match(H.bgSummary({...base, state: 'off'}, EN), /^Off\..*55% and charging/);
   assert.match(H.bgSummary({...base, state: 'something new'}, EN), /^Off\./);
-  assert.match(H.bgSummary({...base, state: 'charging'}, COPY['pt-BR']), /Carregando, em 55%/);
-  assert.match(H.bgSummary({...base, state: 'charging'}, COPY.ar), /55%.*80%/);
+  assert.match(H.bgSummary({...base, state: 'charging'}, COPY.uk), /Заряджання, 55%.*80%/);
 });
 
 test('the form is checked the way BatteryGuardCore checks it', () => {
@@ -79,8 +77,8 @@ test('the form is checked the way BatteryGuardCore checks it', () => {
   assert.throws(() => H.bgBody({low: '75', high: '80'}, EN), /at least 10%/);
   assert.throws(() => H.bgBody({low: '30', high: '80', onUrl: '192.168.1.50/on'}, EN), /“on” address.*turn=on/);
   assert.throws(() => H.bgBody({low: '30', high: '80', onUrl: ON, offUrl: 'ftp://plug/off'}, EN), /“off” address.*turn=off/);
-  assert.throws(() => H.bgBody({low: '75', high: '80'}, COPY['pt-BR']), /pelo menos 10%/);
-  assert.throws(() => H.bgBody({low: '4', high: '80'}, COPY.ar), /5% و90%/);
+  assert.throws(() => H.bgBody({low: '75', high: '80'}, COPY.uk), /щонайменше 10%/);
+  assert.throws(() => H.bgBody({low: '4', high: '80'}, COPY.uk), /5% і 90%/);
   for (const ok of [ON, 'https://ha.example.org:8123/api/webhook/abc', 'HTTP://plug.lan/cm?cmnd=Power%20On', 'http://[fe80::1]/on']) assert.equal(H.bgUrlOk(ok), true, ok);
   for (const bad of ['', 'plug.lan/on', 'ftp://plug.lan', 'javascript:alert(1)', 'http://', 'http:///on', 'http://plug.lan/a b', 'http://' + 'a'.repeat(2000), null]) assert.equal(H.bgUrlOk(bad), false, String(bad));
 });
@@ -94,8 +92,8 @@ test('errors and request results are shown in the page language', () => {
   assert.equal(H.bgError({code: 'gap', message: 'x'}, EN), 'Leave at least 10% between the two levels, so the plug isn’t switched every few minutes.');
   assert.match(H.bgError({code: 'off_url', message: 'x'}, EN), /turn=off$/); assert.match(H.bgError({code: 'on_url', message: 'x'}, EN), /turn=on$/);
   assert.equal(H.bgError({code: 'redirect', message: 'x', data: {last: {status: 302}}}, EN), 'The plug answered with a redirect (HTTP 302), which is not followed. Enter the final address.');
-  assert.equal(H.bgError({code: 'unreachable', message: 'x', data: {}}, COPY['pt-BR']), 'Não foi possível alcançar a tomada.');
-  assert.equal(H.bgError({message: 'Log in first'}, COPY.ar), 'Log in first', 'an error without a known code keeps its own text');
+  assert.equal(H.bgError({code: 'unreachable', message: 'x', data: {}}, COPY.uk), 'Не вдалося зв’язатися з розеткою.');
+  assert.equal(H.bgError({message: 'Log in first'}, COPY.uk), 'Log in first', 'an error without a known code keeps its own text');
   assert.equal(H.bgOutcome({code: 'answered', status: 200}, EN), 'The plug answered HTTP 200.');
   assert.equal(H.bgOutcome({code: 'something new', status: 0}, EN), EN.outUnreachable);
 });
@@ -125,12 +123,12 @@ function page(language, {state, fail} = {}) {
     },
   });
   box.answer = true;
-  vm.runInContext(`${html.slice(a, b)}\nconst moduleConnectionLocale = () => /^pt(?:-|$)/i.test(navigator.language) ? 'pt-BR' : /^ar(?:-|$)/i.test(navigator.language) ? 'ar' : /^ru(?:-|$)/i.test(navigator.language) ? 'ru' : /^uk(?:-|$)/i.test(navigator.language) ? 'uk' : 'en';\n${html.slice(pageStart, pageEnd)}\nthis.P = {renderBattery, drawBattery, bg};`, box);
+  vm.runInContext(`${html.slice(a, b)}\nconst moduleConnectionLocale = () => /^uk(?:-|$)/i.test(navigator.language) ? 'uk' : 'en';\n${html.slice(pageStart, pageEnd)}\nthis.P = {renderBattery, drawBattery, bg};`, box);
   return {box, nodes, calls, toasts, asks, dialogs, P: box.P, ACT: box.ACT};
 }
 
-test('the page is drawn in the browser language, right to left in Arabic', async () => {
-  for (const [language, locale] of [['en-US', 'en'], ['pt-PT', 'pt-BR'], ['ar-SA', 'ar'], ['ru-RU', 'ru'], ['uk-UA', 'uk'], ['de-DE', 'en']]) {
+test('the page is drawn in the browser language', async () => {
+  for (const [language, locale] of [['en-US', 'en'], ['uk-UA', 'uk'], ['de-DE', 'en']]) {
     const p = page(language, {state: {last: {action: 'off', time: 1_800_000_000, ok: false, code: 'redirect', status: 302}}}), c = COPY[locale];
     assert.equal(p.nodes['section[data-view="battery"]'].lang, locale); assert.equal(p.nodes['section[data-view="battery"]'].dir, locale === 'ar' ? 'rtl' : 'ltr');
     assert.equal(p.nodes['.nav-label'].textContent, c.nav); assert.equal(p.nodes['#bgTitle'].textContent, c.title); assert.equal(p.nodes['#bgSub'].textContent, c.sub);
@@ -168,7 +166,7 @@ test('the page never shows or sends back a saved address', async () => {
 });
 
 test('actions: the switch, the tests and removing the addresses', async () => {
-  const p = page('pt-BR'), c = COPY['pt-BR'];
+  const p = page('uk'), c = COPY.uk;
   await p.P.renderBattery();
   const sw = {on: true}; p.ACT.bgToggle(sw); await new Promise(r => setImmediate(r));
   assert.equal(sw.on, false); assert.deepEqual(plain(p.calls.find(x => x[1] === 'POST')), ['battery-guard', 'POST', {enabled: false}]); assert.deepEqual(p.toasts.at(-1), [c.toastOff, false]);
@@ -178,7 +176,7 @@ test('actions: the switch, the tests and removing the addresses', async () => {
   p.box.answer = null; const before = p.calls.length;
   await p.ACT.bgTest({dataset: {v: 'off'}});
   assert.equal(p.calls.length, before, 'a declined "off" sends nothing');
-  assert.deepEqual([p.asks[0].title, p.asks[0].confirm, p.asks[0].cancel, p.asks[0].locale], [c.askOffTitle, c.askOffConfirm, c.cancel, 'pt-BR']);
+  assert.deepEqual([p.asks[0].title, p.asks[0].confirm, p.asks[0].cancel, p.asks[0].locale], [c.askOffTitle, c.askOffConfirm, c.cancel, 'uk']);
   p.box.answer = true; await p.ACT.bgTest({dataset: {v: 'off'}});
   assert.deepEqual(plain(p.calls.at(-2)), ['battery-guard/test', 'POST', {action: 'off'}]); assert.deepEqual(p.toasts.at(-1), [c.toastTestOff, false]);
 
@@ -188,12 +186,12 @@ test('actions: the switch, the tests and removing the addresses', async () => {
 });
 
 test('a failure from the phone is shown in the page language', async () => {
-  const p = page('ar', {fail: {status: 502, code: 'timeout', data: {last: {status: 0}}}});
+  const p = page('uk', {fail: {status: 502, code: 'timeout', data: {last: {status: 0}}}});
   await p.P.renderBattery(); await p.ACT.bgTest({dataset: {v: 'on'}});
-  assert.deepEqual(p.toasts.at(-1), [COPY.ar.outTimeout, true]);
-  const q = page('pt-BR', {fail: {status: 400, code: 'gap'}});
+  assert.deepEqual(p.toasts.at(-1), [COPY.uk.outTimeout, true]);
+  const q = page('uk', {fail: {status: 400, code: 'gap'}});
   await q.P.renderBattery(); q.ACT.bgEdit();
-  await assert.rejects(q.dialogs[0].submit({values: {onUrl: '', offUrl: '', low: '30', high: '80'}}), /pelo menos 10%/);
+  await assert.rejects(q.dialogs[0].submit({values: {onUrl: '', offUrl: '', low: '30', high: '80'}}), /щонайменше 10%/);
 });
 
 async function mock(t) {
@@ -283,7 +281,7 @@ test('root control: the form drops the plug addresses and sends the control', ()
 
 test('root control: the page shows the control file, a notice linking to Root, and no plug tests', async () => {
   for (const locale of LOCALES) {
-    const language = {en: 'en-US', 'pt-BR': 'pt-BR', ar: 'ar', ru: 'ru', uk: 'uk'}[locale], c = COPY[locale];
+    const language = {en: 'en-US', uk: 'uk'}[locale], c = COPY[locale];
     const p = page(language, {state: {control: 'root', state: 'needs_root', rootReady: false, controlFile: null, onUrl: '', offUrl: '', last: {action: 'off', time: 1_800_000_000, ok: false, code: 'write_failed', status: 0}}});
     await p.P.renderBattery();
     const head = p.nodes['#bgHead'].innerHTML, card = p.nodes['#bgPlug'].innerHTML;
@@ -304,7 +302,7 @@ test('root control: the page shows the control file, a notice linking to Root, a
 });
 
 test('root control: the dialog offers the control and hides the plug fields for root', async () => {
-  const p = page('pt-BR', {state: {control: 'plug'}}), c = COPY['pt-BR'];
+  const p = page('uk', {state: {control: 'plug'}}), c = COPY.uk;
   await p.P.renderBattery(); p.ACT.bgEdit();
   const body = p.dialogs[0].body;
   assert.match(body, /<select name="control" data-input="bgControl">/);

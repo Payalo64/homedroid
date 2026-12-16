@@ -294,14 +294,14 @@ test('modCard shows Paper+Java chip, EULA button only when needed, and Server se
   assert.ok(busy);
 });
 
-test('localized settings markup renders RTL Arabic without Arabic-Indic numerals', () => {
-  const {M} = setup({locale: 'ar'});
-  const markup = M.minecraftSettingsMarkup(SERVER, M.minecraftServerCopy.ar, 'ar');
-  assert.match(markup, /dir="rtl"/);
+test('localized settings markup renders in Ukrainian, left to right', () => {
+  const {M} = setup({locale: 'uk'});
+  const markup = M.minecraftSettingsMarkup(SERVER, M.minecraftServerCopy.uk, 'uk');
+  assert.match(markup, /dir="ltr"/);
   assert.match(markup, /Java Edition 26\.3-273 · Java 25/);
   assert.match(markup, /data-mc-version/);
   assert.match(markup, /data-mc-switch/);
-  assert.doesNotMatch(markup, /[\u0660-\u0669]/);
+  assert.match(markup, /Пам’ять для сервера/);
 });
 
 test('save posts only deltas and prompts to restart only when needed', async () => {
@@ -405,18 +405,15 @@ test('version switcher handles fresh switch, world upgrade, and dangerous downgr
   assert.equal(downgradeCancelled.calls.length, 0);
 });
 
-test('all three locales carry matching Minecraft keys with Western digits only in Arabic', () => {
+test('English and Ukrainian carry matching Minecraft keys', () => {
   const {M} = setup();
-  const en = M.minecraftServerCopy.en, pt = M.minecraftServerCopy['pt-BR'], ar = M.minecraftServerCopy.ar;
-  assert.deepEqual(Object.keys(pt).sort(), Object.keys(en).sort());
-  assert.deepEqual(Object.keys(ar).sort(), Object.keys(en).sort());
+  const en = M.minecraftServerCopy.en, uk = M.minecraftServerCopy.uk;
+  assert.deepEqual(Object.keys(M.minecraftServerCopy).sort(), ['en', 'uk']);
+  assert.deepEqual(Object.keys(uk).sort(), Object.keys(en).sort());
   const untranslated = new Set(['edition']);
-  for (const [locale, copy] of [['pt-BR', pt], ['ar', ar]]) {
-    for (const [key, value] of Object.entries(copy)) {
-      assert.ok(value && value.trim(), `${locale}.${key} is empty`);
-      if (!untranslated.has(key)) assert.notEqual(value, en[key], `${locale}.${key} is still English`);
-      if (locale === 'ar') assert.doesNotMatch(value, /[\u0660-\u0669]/, `ar.${key} uses Arabic-Indic digits`);
-    }
+  for (const [key, value] of Object.entries(uk)) {
+    assert.ok(value && value.trim(), `uk.${key} is empty`);
+    if (!untranslated.has(key)) assert.notEqual(value, en[key], `uk.${key} is still English`);
   }
 });
 
@@ -706,26 +703,26 @@ test('the short preset label and the Advanced copy are translated in every local
   const en = M.minecraftServerCopy.en;
   for (const key of ['profileLowRam', 'advancedTitle', 'advancedHint']) {
     assert.ok(en[key], `en.${key} is missing`);
-    for (const locale of ['pt-BR', 'ar']) {
+    for (const locale of ['uk']) {
       assert.ok(M.minecraftServerCopy[locale][key], `${locale}.${key} is missing`);
       assert.notEqual(M.minecraftServerCopy[locale][key], en[key], `${locale}.${key} is still English`);
     }
   }
   // Short enough never to wrap inside a third of the bar, and Western digits only.
-  for (const locale of ['en', 'pt-BR', 'ar']) {
+  for (const locale of ['en', 'uk']) {
     const label = M.minecraftServerCopy[locale].profileLowRam;
     assert.ok(label.length <= 16, `${locale}.profileLowRam is too long for one line`);
     assert.doesNotMatch(label, /[\u0660-\u0669]/, `${locale}.profileLowRam uses Arabic-Indic digits`);
   }
-  // The phone guidance moved into the hint, with Western digits in Arabic too.
-  for (const locale of ['en', 'pt-BR', 'ar']) {
+  // The phone guidance moved into the hint.
+  for (const locale of ['en', 'uk']) {
     const hint = M.minecraftServerCopy[locale].profileLowRamHint;
     assert.match(hint, /3-4 GB/, `${locale}.profileLowRamHint lost the phone size`);
     assert.match(hint, /A12/, `${locale}.profileLowRamHint lost the phone model`);
     assert.doesNotMatch(hint, /[\u0660-\u0669]/, `${locale}.profileLowRamHint uses Arabic-Indic digits`);
   }
   assert.match(en.profileLowRamHint, /phone/);
-  assert.match(M.minecraftServerCopy['pt-BR'].profileLowRamHint, /celular/);
+  assert.match(M.minecraftServerCopy.uk.profileLowRamHint, /телефона/);
   assert.equal(en.advancedTitle, 'Advanced');
   assert.equal(en.advancedHint, 'Optimization, texture pack and .jar plugins');
 });
@@ -940,7 +937,7 @@ test('the new plugin and pack copy exists in every locale and stays translated',
     'pluginRemoveFailed']) {
     assert.ok(en[key], `en.${key} is missing`);
   }
-  for (const locale of ['pt-BR', 'ar']) {
+  for (const locale of ['uk']) {
     for (const key of ['perfSection', 'advancedTitle', 'advancedHint', 'packSection', 'packActive', 'packNone', 'packRemove',
       'pluginAdd', 'pluginAddHint', 'pluginUploading', 'pluginUploaded', 'pluginRemove', 'pluginRemoveTitle',
       'pluginRemoveText', 'pluginRemoved']) {

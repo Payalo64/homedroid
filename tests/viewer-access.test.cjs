@@ -200,17 +200,15 @@ test('buttons are dimmed and blocked for a viewer except looking, signing out an
 test('the copy covers every dashboard language with the same keys, and the page keys exist', () => {
   const p = page();
   const copy = p.run('viewerCopy'), keys = Object.keys(copy.en).sort();
-  assert.deepEqual(Object.keys(copy).sort(), ['ar', 'en', 'pt-BR', 'ru', 'uk']);
+  assert.deepEqual(Object.keys(copy).sort(), ['en', 'uk']);
   for (const [lang, table] of Object.entries(copy)) {
     assert.deepEqual(Object.keys(table).sort(), keys, lang);
     for (const [k, v] of Object.entries(table)) assert.ok(v.trim(), `${lang}.${k}`);
   }
   for (const m of html.matchAll(/data-viewer-t="(\w+)"/g)) assert.ok(keys.includes(m[1]), m[1]);
-  const pt = page('pt-BR'); pt.run("setRole('viewer')");
-  assert.equal(pt.el('#viewBadge').textContent, 'Somente leitura');
-  const ru = page('ru'); ru.run("setRole('viewer')");
-  assert.equal(ru.el('#viewBadge').textContent, 'Только просмотр');
-  assert.equal(ru.labelled[0].textContent, 'Пароль для просмотра');
+  const uk = page('uk'); uk.run("setRole('viewer')");
+  assert.equal(uk.el('#viewBadge').textContent, 'Лише перегляд');
+  assert.equal(uk.labelled[0].textContent, 'Пароль для перегляду');
   const fr = page('fr'); fr.run("setRole('viewer')");
   assert.equal(fr.el('#viewBadge').textContent, 'View only', 'unknown languages fall back to English');
 });

@@ -10,7 +10,7 @@ class Config(ctx: Context) {
 
     /**
      * App language: [LocaleCore.SYSTEM] follows the phone; any other value in [LocaleCore.offered]
-     * (English, Portuguese, Arabic, Chinese, Spanish, Russian, Ukrainian) pins it. Read by [MobileActivity] before the screen is built.
+     * (English or Ukrainian) pins it. Read by [MobileActivity] before the screen is built.
      */
     var language: String
         get() = LocaleCore.normalize(prefs.getString("language", LocaleCore.DEFAULT))
