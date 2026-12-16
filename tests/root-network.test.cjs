@@ -9,7 +9,7 @@ const {createMockServer} = require('./dashboard-mock/server.cjs');
 const {rootPage, STATUS, COPY} = require('./root-dashboard.test.cjs');
 
 const html = fs.readFileSync('app/src/main/assets/dashboard.html', 'utf8').replace(/\r\n/g, '\n');
-const LOCALES = ['en', 'pt-BR', 'ar', 'ru'];
+const LOCALES = ['en', 'pt-BR', 'ar', 'ru', 'uk'];
 const IDS = ['ports', 'repeater-routing'];
 const placeholders = text => [...String(text).matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort().join(',');
 const plain = x => JSON.parse(JSON.stringify(x));
@@ -102,7 +102,7 @@ test('repeater-routing: interface names from the phone are escaped', async () =>
 test('both blocks render in every locale (right to left in Arabic) without raw placeholders', async () => {
   const over = {ports: {enabled: true, settings: {}, status: {mappings: [{proto: 'tcp', from: 80, to: 8080}], skipped: [{key: 'dns', reason: 'dns_off'}], applied: true, https: true}},
     'repeater-routing': {enabled: true, status: {state: 'routing', group: 'p2p0', upstream: 'wlan0', dns: '10.0.0.1', allowLan: false}}};
-  for (const language of ['en-US', 'pt-BR', 'ar-SA', 'ru-RU']) {
+  for (const language of ['en-US', 'pt-BR', 'ar-SA', 'ru-RU', 'uk-UA']) {
     const p = await draw(language, over);
     for (const id of IDS) assert.doesNotMatch(card(p, id), /\{(from|to|proto|group|upstream|dns)\}/, `${language} ${id}`);
     assert.equal(p.nodes['section[data-view="root"]'].dir, language.startsWith('ar') ? 'rtl' : 'ltr');

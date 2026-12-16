@@ -333,11 +333,11 @@ black themes. An idle Overview can become a dim, drifting clock. App lock protec
 interface with a PIN or biometrics.
 
 **Languages.** The phone app starts in English. Its Overview, Settings, shared chrome and app-lock
-screens are also available in Brazilian Portuguese, Arabic, Traditional Chinese (Taiwan), Spanish
-and Russian.
+screens are also available in Brazilian Portuguese, Arabic, Traditional Chinese (Taiwan), Spanish,
+Russian and Ukrainian.
 Arabic uses a right-to-left layout. Choose **Settings → Language** to switch languages or follow
 the phone. English is the source catalogue and fallback. Direct Share, module search, selected module dialogs and the
-Battery guard and IR blaster pages, the Settings Diagnostics card and the "Keep logs in memory only" setting follow the browser language in English, Brazilian Portuguese, Arabic and Russian. Most of
+Battery guard and IR blaster pages, the Settings Diagnostics card and the "Keep logs in memory only" setting follow the browser language in English, Brazilian Portuguese, Arabic, Russian and Ukrainian. Most of
 the dashboard, app library, widget content and in-app help remain in English. The website has
 English, Brazilian Portuguese and Russian routes; the [Traditional Chinese README](README.zh-TW.md) covers
 the shipped phone-app translation and its current limits.
@@ -846,7 +846,7 @@ and redirects are not followed. The addresses can hold a token, so they stay on 
 dashboard shows only the host, and to change one you type it again. A request the plug doesn't
 answer is repeated every two minutes for as long as it takes. A plug that can't be reached
 while it is off still lets the battery run down, so prefer one on your own network. The page
-follows the browser language (English, Brazilian Portuguese, Arabic, Russian).
+follows the browser language (English, Brazilian Portuguese, Arabic, Russian, Ukrainian).
 
 **Wake on LAN** sends magic packets to saved computers from wherever you can reach the
 dashboard. **Network tools** run on the phone: discovery, ping, traceroute, DNS, nmap, HTTP
@@ -862,7 +862,7 @@ shows a Home Assistant snippet. From scripts and Home Assistant, `POST /api/ir/t
 (microseconds, alternating on and off, starting with on) or `{"pronto": "0000 006D …"}` (a learned Pronto hex code).
 `GET /api/ir` reports availability and the frequency ranges. Requests are checked strictly (frequency inside the
 emitter's ranges, or 30–60 kHz if it does not report any; 1 to 1024 values of 1 to 1,000,000 microseconds; at most 2 seconds in
-total) and sent one at a time. The page follows the browser language (English, Brazilian Portuguese, Arabic, Russian).
+total) and sent one at a time. The page follows the browser language (English, Brazilian Portuguese, Arabic, Russian, Ukrainian).
 This module has only been tested with unit tests and the dashboard mock; the emulator has no IR emitter, so it
 still needs a check on a phone that has one.
 
