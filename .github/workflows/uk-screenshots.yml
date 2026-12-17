@@ -1,0 +1,112 @@
+# Ukrainian phone screenshots for README.uk.md: builds an x86_64 APK, runs it on an emulator in
+# Ukrainian and pushes the PNGs to the uk-phone-shots branch (see tools/marketing/phone-shots-uk.sh).
+name: Ukrainian phone screenshots
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [android-7]
+    paths:
+      - .github/workflows/uk-screenshots.yml
+      - tools/marketing/phone-shots-uk.sh
+
+permissions:
+  contents: write
+
+env:
+  NDK_VERSION: 30.0.16248370
+  ABIS: x86_64
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: actions/setup-go@v5
+        id: go
+        with:
+          go-version: stable
+          cache: false
+
+      - name: Restore native binaries
+        id: native
+        uses: actions/cache/restore@v4
+        with:
+          path: app/src/main/jniLibs
+          key: native-out-${{ env.ABIS }}-ndk${{ env.NDK_VERSION }}-go${{ steps.go.outputs.go-version }}-${{ hashFiles('native/build.sh', 'native/prepare-go-sources.sh', 'native/versions.env', 'native/build-all.sh', 'native/build-proot.sh', 'native/build-ffmpeg.sh','native/patches/**', 'native/sshd/**', 'native/go-security-deps.txt') }}
+
+      - name: Install NDK
+        if: steps.native.outputs.cache-hit != 'true'
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$NDK_VERSION" > /dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+
+      - name: Build native binaries
+        id: natives
+        if: steps.native.outputs.cache-hit != 'true'
+        run: |
+          set -o pipefail
+          native/build-all.sh $ABIS 2>&1 | tee native.log
+
+      - name: Save native binaries
+        if: steps.native.outputs.cache-hit != 'true' && steps.natives.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: app/src/main/jniLibs
+          key: ${{ steps.native.outputs.cache-primary-key }}
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build the x86_64 APK
+        run: |
+          set -o pipefail
+          ./gradlew assembleRelease 2>&1 | tee gradle-apk.log
+          ls -la app/build/outputs/apk/release/
+          cp "$(ls app/build/outputs/apk/release/*x86_64*.apk | head -1)" homedroid-x86_64.apk
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Take the screenshots
+        id: shots
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          disk-size: 6000M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash tools/marketing/phone-shots-uk.sh homedroid-x86_64.apk shots 2>&1 | tee shots.log
+
+      - name: Push the screenshots
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p shots
+          cp shots.log native.log gradle-apk.log shots/ 2>/dev/null || true
+          echo "natives=${{ steps.natives.outcome }} cache=${{ steps.native.outputs.cache-hit }} shots=${{ steps.shots.outcome }} at ${GITHUB_SHA}" > shots/STATUS
+          cd shots
+          git init -q -b uk-phone-shots
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -q -m "Ukrainian phone screenshots for ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GH_REPO}.git" uk-phone-shots
