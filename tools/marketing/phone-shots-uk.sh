@@ -20,6 +20,16 @@ sh settings put global transition_animation_scale 0
 sh settings put global animator_duration_scale 0
 sh dumpsys deviceidle whitelist +$pkg
 sh cmd appops set $pkg RUN_ANY_IN_BACKGROUND allow
+sh settings put secure immersive_mode_confirmations confirmed
+sh settings put system time_12_24 24
+if ! sh getprop persist.sys.locale | grep -q '^uk'; then
+  log "switching the emulator to Ukrainian"
+  adb root; sleep 3; adb wait-for-device
+  sh setprop persist.sys.locale uk-UA
+  sh setprop ctl.restart zygote
+  sleep 40; adb wait-for-device; booted; sleep 10
+fi
+log "system language: $(sh getprop persist.sys.locale)"
 
 log "first start (creates the settings file)"
 sh am start -W -n $pkg/.MainActivity
