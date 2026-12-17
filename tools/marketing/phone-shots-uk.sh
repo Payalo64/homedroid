@@ -33,6 +33,7 @@ if ! sh getprop persist.sys.locale | grep -q '^uk'; then
 fi
 log "system language: $(sh getprop persist.sys.locale)"
 
+sh pm grant $pkg android.permission.POST_NOTIFICATIONS || true
 log "first start (creates the settings file)"
 sh am start -W -n $pkg/.MainActivity
 sleep 6
@@ -57,6 +58,8 @@ sh am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e 
 sh am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null
 
 log "start the server"
+sh pm grant $pkg android.permission.POST_NOTIFICATIONS || true
+sh dumpsys package $pkg | grep -i "POST_NOTIFICATIONS" | head -3
 sh am start -W -n $pkg/.MainActivity
 sleep 3
 sh am start-foreground-service -n $pkg/.ServerService || sh am startservice -n $pkg/.ServerService
