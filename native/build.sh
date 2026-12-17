@@ -11,7 +11,8 @@ set -euo pipefail
 
 # Pinned versions (shared with prepare-go-sources.sh, which fetches and patches the sources).
 source "$(dirname "${BASH_SOURCE[0]}")/versions.env"
-API=26
+# Android 7.0, the app's minSdk: binaries linked for a newer API fail to load on older phones.
+API=24
 
 here="$(cd "$(dirname "$0")" && pwd)"
 work="$here/.work"

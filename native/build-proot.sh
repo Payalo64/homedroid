@@ -13,7 +13,8 @@ PROOT_VERSION="${PROOT_VERSION:-5.1.107.95}"
 PROOT_SHA256="${PROOT_SHA256:-f76716a9531c25be6f0bf7eb21003f0ebec3f832085a7fc233c3f475e75e4bf5}"
 TALLOC_VERSION="${TALLOC_VERSION:-2.4.3}"
 TALLOC_SHA256="${TALLOC_SHA256:-dc46c40b9f46bb34dd97fe41f548b0e8b247b77a918576733c528e83abd854dd}"
-API=26
+# Android 7.0, the app's minSdk: binaries linked for a newer API fail to load on older phones.
+API=24
 
 here="$(cd "$(dirname "$0")" && pwd)"
 work="$here/.work"

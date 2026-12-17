@@ -5,6 +5,8 @@ plugins {
 }
 
 dependencies {
+    // Android 7.0/7.1 (API 24/25) lack java.nio.file and java.time; the build tools backport them.
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_nio:2.1.5")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
 }
@@ -39,7 +41,9 @@ android {
     defaultConfig {
         // Hardware checks can run beside the release install without replacing its data.
         applicationId = if (providers.gradleProperty("cameraTest").orNull == "true") "dev.homedroid.cameratest" else "dev.homedroid"
-        minSdk = 26
+        // Android 7.0. Below Android 8 java.nio.file comes from desugaring, and FileLinks/LegacyFs
+        // cover what that cannot emulate (creating symlinks, POSIX permission bits).
+        minSdk = 24
         targetSdk = 36
         // Reserve ten Android version codes per release (2.0.0 = 20000, 0.9.9 = 9090).
         versionCode = 20000
@@ -87,6 +91,7 @@ android {
     }
 
     compileOptions {
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
