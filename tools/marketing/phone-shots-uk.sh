@@ -14,7 +14,8 @@ booted() { for _ in $(seq 1 90); do [ "$(adb shell getprop sys.boot_completed 2>
 shot() { sleep "${2:-4}"; sh screencap -p "/sdcard/$1.png" && adb pull "/sdcard/$1.png" "$out/$1.png" >/dev/null && log "saved $1"; }
 
 log install
-adb install -r -g "$apk" || exit 1
+for _ in $(seq 1 60); do sh pm path android >/dev/null 2>&1 && break; sleep 2; done
+for try in 1 2 3; do adb install -r -g "$apk" && break; [ $try = 3 ] && exit 1; sleep 15; done
 sh settings put global window_animation_scale 0
 sh settings put global transition_animation_scale 0
 sh settings put global animator_duration_scale 0
@@ -27,7 +28,8 @@ if ! sh getprop persist.sys.locale | grep -q '^uk'; then
   adb root; sleep 3; adb wait-for-device
   sh setprop persist.sys.locale uk-UA
   sh setprop ctl.restart zygote
-  sleep 40; adb wait-for-device; booted; sleep 10
+  sleep 40; adb wait-for-device; booted
+  for _ in $(seq 1 60); do sh pm path android >/dev/null 2>&1 && break; sleep 2; done; sleep 10
 fi
 log "system language: $(sh getprop persist.sys.locale)"
 
