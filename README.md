@@ -897,7 +897,7 @@ opt-in silent update above and does nothing unless you turn that setting on.
 
 ## Requirements and limitations
 
-- Android 7.0+ (this branch; Android 7.0/7.1 support is experimental and not yet tested on a real
+- Android 7.0+ (this fork; Android 7.0/7.1 support is experimental and not yet tested on a real
   phone); a 64-bit phone is recommended. Android 6 and older cannot install the APK and show
   "There was a problem parsing the package". Allow space for apps as well as media:
   Jellyfin roughly 420 MB (2 GB free recommended), Immich roughly 1.6 GB and Home Assistant

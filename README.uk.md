@@ -15,8 +15,8 @@
 **[English](README.md) · [Завантажити українську збірку](#download) · [Сайт проєкту](https://homedroid.seltiv.com/) · [Відеоінструкції](https://homedroid.seltiv.com/guides/) · [Homedroid Desktop](#homedroid-desktop) · [Оригінальний репозиторій](https://github.com/sudiptacmd/homedroid)**
 
 > **Це український форк Homedroid.** Застосунок на телефоні, вебпанель і Direct Share перекладено
-> українською; з мов лишилися українська й англійська. Окрема гілка `android-7` додає підтримку
-> Android 7.0–7.1. Збірки форку підписані тестовим ключем, тож поверх офіційного Homedroid не
+> українською; з мов лишилися українська й англійська. Також додано підтримку Android 7.0–7.1
+> (експериментально). Збірки форку підписані тестовим ключем, тож поверх офіційного Homedroid не
 > встановлюються. Оригінальний проєкт: [sudiptacmd/homedroid](https://github.com/sudiptacmd/homedroid)
 > (автор — Sudipta Goswami).
 
@@ -79,8 +79,8 @@ Sudipta Goswami.
 
 **Зміни цього форку.** Українська мова в застосунку на телефоні, у вебпанелі (зокрема сторінки пошти,
 розгортань, баз даних, Desktop і MacroPads, налаштування вигляду й описи модулів) і в Direct Share;
-решту мов прибрано, лишилися українська й англійська. У гілці `android-7` мінімальну версію знижено до
-Android 7.0 (minSdk 24): нативні програми зібрано для API 24, а функції Android 8+ мають запасні
+решту мов прибрано, лишилися українська й англійська. Мінімальну версію знижено до Android 7.0
+(minSdk 24): нативні програми зібрано для API 24, а функції Android 8+ мають запасні
 варіанти. На справжньому телефоні з Android 7 це ще не перевірено.
 
 **1.3.0** переходить на Alpine Linux 3.25 (AdGuard Home 1.0), додає пароль лише для перегляду, індикатор
@@ -163,13 +163,14 @@ Windows 11 тепер видна в застосунках Windows.
 <a id="download"></a>
 ## Завантаження
 
-**Українські збірки цього форку.** Їх збирає GitHub Actions із гілок форку й публікує у випусках:
+**Українські збірки цього форку** для Android 7.0 і новіших. Їх збирає GitHub Actions із гілки `main`
+форку й публікує у випуску [uk-latest](https://github.com/Payalo64/homedroid/releases/tag/uk-latest):
 
-| Телефон | Android 8.0+ ([uk-latest](https://github.com/Payalo64/homedroid/releases/tag/uk-latest)) | Android 7.0+, експериментально ([android7-latest](https://github.com/Payalo64/homedroid/releases/tag/android7-latest)) |
-|---|---|---|
-| Більшість телефонів, 64-бітний ARM | [app-arm64-v8a-release.apk](https://github.com/Payalo64/homedroid/releases/download/uk-latest/app-arm64-v8a-release.apk) | [app-arm64-v8a-release.apk](https://github.com/Payalo64/homedroid/releases/download/android7-latest/app-arm64-v8a-release.apk) |
-| Старіші 32-бітні ARM-телефони | [app-armeabi-v7a-release.apk](https://github.com/Payalo64/homedroid/releases/download/uk-latest/app-armeabi-v7a-release.apk) | [app-armeabi-v7a-release.apk](https://github.com/Payalo64/homedroid/releases/download/android7-latest/app-armeabi-v7a-release.apk) |
-| Не впевнені; більший файл | [app-universal-release.apk](https://github.com/Payalo64/homedroid/releases/download/uk-latest/app-universal-release.apk) | [app-universal-release.apk](https://github.com/Payalo64/homedroid/releases/download/android7-latest/app-universal-release.apk) |
+| Телефон | APK |
+|---|---|
+| Більшість телефонів, 64-бітний ARM | [app-arm64-v8a-release.apk](https://github.com/Payalo64/homedroid/releases/download/uk-latest/app-arm64-v8a-release.apk) |
+| Старіші 32-бітні ARM-телефони | [app-armeabi-v7a-release.apk](https://github.com/Payalo64/homedroid/releases/download/uk-latest/app-armeabi-v7a-release.apk) |
+| Не впевнені; більший файл | [app-universal-release.apk](https://github.com/Payalo64/homedroid/releases/download/uk-latest/app-universal-release.apk) |
 
 Перевіряйте завантаження за файлом `SHA256SUMS` у тому самому випуску. Збірки форку підписано
 тестовим ключем: поверх офіційного Homedroid вони не встановляться. Щоб перейти, спершу видаліть
@@ -1012,8 +1013,8 @@ Homedroid запитує лише ті дозволи, які потрібні �
 <a id="requirements-and-limitations"></a>
 ## Вимоги й обмеження
 
-- Android 7.0+ у гілці `android-7` (підтримка Android 7.0–7.1 експериментальна й ще не перевірена на
-  справжньому телефоні) або Android 8.0+ в основній збірці; рекомендовано 64-бітний телефон. Android 6 і
+- Android 7.0+ (підтримка Android 7.0–7.1 експериментальна й ще не перевірена на справжньому
+  телефоні); рекомендовано 64-бітний телефон. Android 6 і
   старіші не можуть встановити APK і показують «There was a problem parsing the package». Залиште місце не
   лише для медіа, а й для застосунків: Jellyfin — близько 420 MB (рекомендовано 2 GB вільного місця),
   Immich — близько 1,6 GB, Home Assistant — близько 900 MB. Розміри змінюються разом із пакетами оригіналу.
@@ -1118,8 +1119,8 @@ adb install app/build/outputs/apk/release/app-arm64-v8a-release.apk
 тестовий ключ і не можуть оновити офіційний підписаний випуск. Теги CI на кшталт `v1.3.0` публікують
 підписані APK і архіви середовища виконання; процес Desktop публікує архіви компаньйона.
 
-**Збірки цього форку.** GitHub Actions форку збирає APK з гілки `main` (випуск `uk-latest`) і з гілки
-`android-7` (пререліз `android7-latest`). Процес `uk-screenshots.yml` збирає x86_64-версію, запускає її в
+**Збірки цього форку.** GitHub Actions форку збирає APK з гілки `main` і публікує їх у випуску
+`uk-latest`. Процес `uk-screenshots.yml` збирає x86_64-версію, запускає її в
 емуляторі українською й знімає скріни телефона для цього README; скріни панелі знімає
 `tools/marketing/capture-readme-uk.cjs` з мок-сервера (`node tests/dashboard-mock/server.cjs`).
 
