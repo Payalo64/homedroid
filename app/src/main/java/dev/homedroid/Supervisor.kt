@@ -165,18 +165,18 @@ class Supervisor internal constructor(
             if (!killGroup(force = false)) process?.destroy()
         }
 
-        fun isAlive(): Boolean = thread?.isAlive == true || process?.isAlive == true
+        fun isAlive(): Boolean = thread?.isAlive == true || process?.let(Compat::isAlive) == true
 
         fun awaitExit(deadlineMs: Long) {
             val threadRemaining = deadlineMs - clockMs()
             // Guard strictly > 0: Thread.join(0) waits forever in Java.
             if (threadRemaining > 0) thread?.join(threadRemaining)
             val proc = process
-            if (proc != null && proc.isAlive) {
+            if (proc != null && Compat.isAlive(proc)) {
                 val procRemaining = deadlineMs - clockMs()
                 if (procRemaining > 0) {
                     try {
-                        proc.waitFor(procRemaining, TimeUnit.MILLISECONDS)
+                        Compat.waitFor(proc, procRemaining, TimeUnit.MILLISECONDS)
                     } catch (_: InterruptedException) {
                         Thread.currentThread().interrupt()
                     }
@@ -186,7 +186,7 @@ class Supervisor internal constructor(
 
         fun forceKill() {
             killGroup(force = true)
-            process?.takeIf { it.isAlive }?.destroyForcibly()
+            process?.takeIf(Compat::isAlive)?.let(Compat::destroyForcibly)
             pgid = 0
         }
 

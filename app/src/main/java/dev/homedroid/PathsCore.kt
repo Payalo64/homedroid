@@ -36,13 +36,13 @@ object PathsCore {
 
     private fun defaultReadLink(path: String): String? = try {
         val p = Paths.get(path)
-        if (Files.isSymbolicLink(p)) Files.readSymbolicLink(p).toString() else null
+        if (Files.isSymbolicLink(p)) FileLinks.ops.readlink(path) else null
     } catch (_: Exception) {
         null
     }
 
     private fun defaultCreateLink(target: String, linkPath: String) {
-        Files.createSymbolicLink(Paths.get(linkPath), Paths.get(target))
+        FileLinks.ops.symlink(target, linkPath)
     }
 
     private fun defaultRename(from: String, to: String) {

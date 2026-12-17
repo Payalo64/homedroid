@@ -13,7 +13,6 @@ import java.nio.file.Path
 import java.nio.file.SimpleFileVisitor
 import java.nio.file.attribute.BasicFileAttributes
 import java.nio.file.attribute.FileTime
-import java.nio.file.attribute.PosixFilePermission
 
 /**
  * An app's data as one stream, for moving it to another phone in the cluster: its settings and
@@ -73,7 +72,7 @@ object AppArchive {
         var sent = 0L
         walk(roots) { name, path, attrs ->
             when {
-                attrs.isSymbolicLink -> { data.writeByte('L'.code); data.writeUTF(name); data.writeUTF(Files.readSymbolicLink(path).toString()) }
+                attrs.isSymbolicLink -> { data.writeByte('L'.code); data.writeUTF(name); data.writeUTF(FileLinks.ops.readlink(path.toString())) }
                 attrs.isDirectory -> { data.writeByte('D'.code); data.writeUTF(name); data.writeInt(mode(path)); data.writeLong(attrs.lastModifiedTime().toMillis()) }
                 attrs.isRegularFile -> {
                     data.writeByte('F'.code); data.writeUTF(name); data.writeInt(mode(path)); data.writeLong(attrs.lastModifiedTime().toMillis())
@@ -152,7 +151,7 @@ object AppArchive {
                     val link = data.readUTF()
                     target.parentFile!!.mkdirs()
                     Files.deleteIfExists(target.toPath())
-                    Files.createSymbolicLink(target.toPath(), File(link).toPath())
+                    FileLinks.ops.symlink(link, target.path)
                 }
                 else -> throw IOException("bad archive entry")
             }
@@ -204,14 +203,10 @@ object AppArchive {
         return f
     }
 
-    private fun mode(p: Path): Int = try {
-        Files.getPosixFilePermissions(p, LinkOption.NOFOLLOW_LINKS).sumOf { 1 shl (8 - it.ordinal) }
-    } catch (_: Exception) { -1 }
+    private fun mode(p: Path): Int = FileLinks.ops.mode(p.toString())
 
     private fun setMode(f: File, mode: Int) {
         if (mode < 0) return
-        try {
-            Files.setPosixFilePermissions(f.toPath(), PosixFilePermission.values().filter { mode and (1 shl (8 - it.ordinal)) != 0 }.toSet())
-        } catch (_: Exception) {}
+        try { FileLinks.ops.chmod(f.path, mode) } catch (_: Exception) {}
     }
 }

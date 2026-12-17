@@ -28,10 +28,10 @@ class RootShell(private val argv: List<String>) {
     private object Eof
 
     /** Whether the session is running. */
-    @get:Synchronized val alive: Boolean get() = process?.isAlive == true
+    @get:Synchronized val alive: Boolean get() = process?.let(Compat::isAlive) == true
 
     @Synchronized private fun open(): Boolean {
-        if (process?.isAlive == true) return true
+        if (process?.let(Compat::isAlive) == true) return true
         close()
         return try {
             val p = ProcessBuilder(argv).redirectErrorStream(true).start()

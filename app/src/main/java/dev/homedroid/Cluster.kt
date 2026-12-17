@@ -1,7 +1,6 @@
 package dev.homedroid
 
 import android.app.Notification
-import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -350,13 +349,12 @@ class Cluster(context: Context, private val route: (Request, Peer) -> Response) 
 
     private fun notifyRequest(peer: Peer, code: String) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel(CHANNEL, "Cluster pairing", NotificationManager.IMPORTANCE_HIGH))
         fun action(what: String) = PendingIntent.getBroadcast(
             ctx, (peer.id + what).hashCode(),
             Intent(ctx, ClusterReceiver::class.java).setAction(what).putExtra("id", peer.id),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val n = Notification.Builder(ctx, CHANNEL)
+        val n = Compat.notification(ctx, CHANNEL, "Cluster pairing", NotificationManager.IMPORTANCE_HIGH)
             .setSmallIcon(R.drawable.ic_stat)
             .setContentTitle("Add ${peer.name} to your cluster?")
             .setStyle(Notification.BigTextStyle().bigText(

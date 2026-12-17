@@ -161,9 +161,17 @@ class DockActivity : Activity(), DockScreen.Host {
     override fun requestUnlock(then: () -> Unit) {
         val km = getSystemService(KeyguardManager::class.java)
         if (km?.isKeyguardLocked != true) return then()
-        km.requestDismissKeyguard(this, object : KeyguardManager.KeyguardDismissCallback() {
-            override fun onDismissSucceeded() = then()
-        })
+        if (Build.VERSION.SDK_INT >= 26) {
+            km.requestDismissKeyguard(this, object : KeyguardManager.KeyguardDismissCallback() {
+                override fun onDismissSucceeded() = then()
+            })
+        } else {
+            // Android 7: the window flag asks the system to dismiss a non-secure lock screen, or to
+            // show the PIN/pattern prompt, when this window comes to the front.
+            @Suppress("DEPRECATION")
+            window.addFlags(WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD)
+            then()
+        }
     }
 
     override fun requestNotificationPermission() {
