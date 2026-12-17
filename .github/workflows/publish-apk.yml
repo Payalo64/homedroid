@@ -1,0 +1,97 @@
+name: Publish APK
+
+# Fork only: after every successful Build on main, publish its APKs as the "uk-latest"
+# release, so they can be downloaded straight to a phone without signing in to GitHub.
+# The APKs are also pushed, split into parts under GitHub's 100 MB file limit, to the
+# "apk-files" branch, so they can be fetched with plain git.
+on:
+  workflow_run:
+    workflows: [Build]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: publish-apk
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Find the Build run
+        id: run
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = workflow_run ]; then
+            id='${{ github.event.workflow_run.id }}'
+            sha='${{ github.event.workflow_run.head_sha }}'
+          else
+            read -r id sha < <(gh run list --workflow build.yml --branch main --status success --limit 1 \
+              --json databaseId,headSha --jq '.[0] | "\(.databaseId) \(.headSha)"')
+          fi
+          [ -n "${id:-}" ] || { echo "No successful Build run on main yet" >&2; exit 1; }
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "short=${sha:0:7}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: homedroid-apks
+          path: apks
+          run-id: ${{ steps.run.outputs.id }}
+          github-token: ${{ github.token }}
+
+      - name: Checksums
+        working-directory: apks
+        run: |
+          set -euo pipefail
+          ls -l
+          sha256sum *.apk > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Publish the uk-latest release
+        run: |
+          set -euo pipefail
+          gh release delete uk-latest --yes --cleanup-tag 2>/dev/null || true
+          cat > notes.md <<EOF
+          Збірка Homedroid з українською мовою з гілки main, коміт ${{ steps.run.outputs.short }}.
+
+          - **arm64-v8a**: для більшості сучасних телефонів.
+          - **armeabi-v7a**: для старих 32-бітних телефонів.
+          - **universal** (якщо є): підходить для будь-якого телефона, але більший.
+
+          APK підписано тестовим ключем, тому поверх офіційного Homedroid він не встановиться:
+          спершу видаліть офіційну версію (її модулі й налаштування буде видалено).
+          Контрольні суми у файлі SHA256SUMS.
+          EOF
+          gh release create uk-latest apks/*.apk apks/SHA256SUMS \
+            --target '${{ steps.run.outputs.sha }}' \
+            --title 'Homedroid українською (${{ steps.run.outputs.short }})' \
+            --notes-file notes.md \
+            --latest
+
+      - name: Push split APKs to the apk-files branch
+        run: |
+          set -euo pipefail
+          mkdir branch && cd branch
+          git init -q -b apk-files
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898+github-actions[bot]@users.noreply.github.com'
+          for apk in ../apks/*.apk; do
+            split -b 90m -d -a 2 "$apk" "$(basename "$apk").part"
+          done
+          cp ../apks/SHA256SUMS .
+          printf 'APKs from Build run %s (commit %s), split into 90 MB parts.\nRejoin with: cat NAME.apk.part* > NAME.apk && sha256sum -c SHA256SUMS\n' \
+            '${{ steps.run.outputs.id }}' '${{ steps.run.outputs.sha }}' > README.txt
+          git add -A
+          git commit -q -m "APKs from ${{ steps.run.outputs.short }}"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GH_REPO}.git" apk-files
