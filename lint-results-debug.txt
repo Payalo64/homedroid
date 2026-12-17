@@ -1,0 +1,822 @@
+/home/runner/work/homedroid/homedroid/app/src/main/AndroidManifest.xml:47: Warning: The Google Play store has a policy that limits usage of MANAGE_EXTERNAL_STORAGE [ScopedStorage]
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
+                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "ScopedStorage":
+   Scoped storage is enforced on Android 10+ (or Android 11+ if using
+   requestLegacyExternalStorage). In particular, WRITE_EXTERNAL_STORAGE will
+   no longer provide write access to all files; it will provide the equivalent
+   of READ_EXTERNAL_STORAGE instead.
+
+   As of Android 13, if you need to query or interact with MediaStore or media
+   files on the shared storage, you should be using instead one or more new
+   storage permissions:
+   * android.permission.READ_MEDIA_IMAGES
+   * android.permission.READ_MEDIA_VIDEO
+   * android.permission.READ_MEDIA_AUDIO
+
+   and then add maxSdkVersion="33" to the older permission. See the developer
+   guide for how to do this:
+   https://developer.android.com/about/versions/13/behavior-changes-13#granula
+   r-media-permissions
+
+   The MANAGE_EXTERNAL_STORAGE permission can be used to manage all files, but
+   it is rarely necessary and most apps on Google Play are not allowed to use
+   it. Most apps should instead migrate to use scoped storage. To modify or
+   delete files, apps should request write access from the user as described
+   at https://goo.gle/android-mediastore-createwriterequest.
+
+   To learn more, read these resources: Play policy:
+   https://goo.gle/policy-storage-help Allowable use cases:
+   https://goo.gle/policy-storage-usecases
+
+   https://goo.gle/android-storage-usecases
+
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/DashboardActivity.kt:129: Warning: Consider using WebViewCompat.getCurrentWebViewPackage instead which will support more devices. [WebViewApiAvailability]
+        val engineVersion = if (android.os.Build.VERSION.SDK_INT >= 26) WebView.getCurrentWebViewPackage()?.versionName?.substringBefore('.')?.toIntOrNull() else null
+                                                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "WebViewApiAvailability":
+   The androidx.webkit library is a static library you can add to your Android
+   application allowing you to use new APIs on older platform versions,
+   targeting more devices.
+
+   https://developer.android.com/reference/androidx/webkit/package-summary
+
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/AppLock.kt:70: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+        prefs(ctx).edit().putString("pin", AppLockCore.encode(pin)).putInt("failures", 0).commit()
+                                                                                          ~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/AppLock.kt:76: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+        prefs(ctx).edit().clear().commit()
+                                  ~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/AppLock.kt:116: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+        p.edit().putInt("failures", p.getInt("failures", 0) + 1).putLong("last_failure", System.currentTimeMillis()).commit()
+                                                                                                                     ~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/Config.kt:140: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+        set(v) { prefs.edit().putBoolean("resume_after_update", v).commit() }
+                                                                   ~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/Routines.kt:434: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+        e.commit()
+          ~~~~~~~~
+
+   Explanation for issues of type "ApplySharedPref":
+   Consider using apply() instead of commit on shared preferences. Whereas
+   commit blocks and writes its data to persistent storage immediately, apply
+   will handle it in the background.
+
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/MainActivity.kt:161: Warning: Field requires API level 25 (current min is 24): android.provider.Settings.Global#DEVICE_NAME [InlinedApi]
+        val name = runCatching { android.provider.Settings.Global.getString(contentResolver, android.provider.Settings.Global.DEVICE_NAME) }.getOrNull()
+                                                                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/MobileUi.kt:283: Warning: Field requires API level 26 (current min is 24): android.view.View#SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR [InlinedApi]
+                (if (light) View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR else 0)
+                                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/MobileUi.kt:283: Warning: Field requires API level 26 (current min is 24): android.view.View#SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR [InlinedApi]
+                (if (light) View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR else 0)
+                                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/MobileUi.kt:961: Warning: Field requires API level 26 (current min is 24): android.view.View#SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR [InlinedApi]
+                    w.decorView.systemUiVisibility = if (!p.dark) View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR or View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR else 0
+                                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/MobileUi.kt:961: Warning: Field requires API level 26 (current min is 24): android.view.View#SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR [InlinedApi]
+                    w.decorView.systemUiVisibility = if (!p.dark) View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR or View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR else 0
+                                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/MotionRecorder.kt:48: Warning: Field requires API level 29 (current min is 24): android.media.MediaFormat#KEY_MAX_FPS_TO_ENCODER [InlinedApi]
+                setFloat(MediaFormat.KEY_MAX_FPS_TO_ENCODER, options.fps.toFloat())
+                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/Updater.kt:238: Warning: Field requires API level 28 (current min is 24): android.content.pm.PackageManager#GET_SIGNING_CERTIFICATES [InlinedApi]
+        val info = pm.getPackageArchiveInfo(apk.path, PackageManager.GET_SIGNING_CERTIFICATES or PackageManager.GET_SIGNATURES)
+                                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "InlinedApi":
+   This check scans through all the Android API field references in the
+   application and flags certain constants, such as static final integers and
+   Strings, which were introduced in later versions. These will actually be
+   copied into the class files rather than being referenced, which means that
+   the value is available even when running on older devices. In some cases
+   that's fine, and in other cases it can result in a runtime crash or
+   incorrect behavior. It depends on the context, so consider the code
+   carefully and decide whether it's safe and can be suppressed or whether the
+   code needs to be guarded.
+
+   If you really want to use this API and don't need to support older devices
+   just set the minSdkVersion in your build.gradle or AndroidManifest.xml
+   files.
+
+   If your code is deliberately accessing newer APIs, and you have ensured
+   (e.g. with conditional execution) that this code will only ever be called
+   on a supported platform, then you can annotate your class or method with
+   the @TargetApi annotation specifying the local minimum SDK to apply, such
+   as @TargetApi(11), such that this check considers 11 rather than your
+   manifest file's minimum SDK as the required API level.
+
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/LlamaBackendsCore.kt:45: Warning: With core library desugaring on API levels lower than 26, file copy with the COPY_ATTRIBUTES option does not copy attributes, though it is usually not important to copy basic attributes [NioDesugaring]
+            catch (_: Exception) { Files.copy(src.toPath(), link.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.COPY_ATTRIBUTES) }
+                                                                                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "NioDesugaring":
+   Core library desugaring handles most of the java.nio APIs, but prior to API
+   level 26, a handful of APIs are not fully supported.
+
+   This is detailed in the documentation at
+   https://developer.android.com/studio/write/java11-nio-support-table#java-ni
+   o-customizations .
+
+/home/runner/work/homedroid/homedroid/app/build.gradle.kts:47: Warning: Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the android.os.Build.VERSION_CODES javadoc for details. [OldTargetApi]
+        targetSdk = 36
+        ~~~~~~~~~~~~~~
+
+   Explanation for issues of type "OldTargetApi":
+   When your application or sdk runs on a version of Android that is more
+   recent than your targetSdk specifies that it has been tested with, various
+   compatibility modes kick in. This ensures that your application continues
+   to work, but it may look out of place. For example, if the targetSdk is
+   less than 14, your app may get an option button in the UI.
+
+   To fix this issue, set the targetSdk to the highest available value. Then
+   test your app to make sure everything works correctly. You may want to
+   consult the compatibility notes to see what changes apply to each version
+   you are adding support for:
+   https://developer.android.com/reference/android/os/Build.VERSION_CODES.html
+   as well as follow this guide:
+   https://developer.android.com/distribute/best-practices/develop/target-sdk.
+   html
+
+   https://developer.android.com/distribute/best-practices/develop/target-sdk.html
+
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/LibraryDeleteCore.kt:37: Warning: Do not hardcode "/sdcard/"; use Environment.getExternalStorageDirectory().getPath() instead [SdCardPath]
+    private val SYSTEM_ROOTS = listOf("/", "/storage", "/storage/emulated", "/storage/emulated/0", "/sdcard", "/mnt", "/mnt/media_rw", "/data", "/data/media", "/data/media/0")
+                                                                                                    ~~~~~~~
+
+   Explanation for issues of type "SdCardPath":
+   Your code should not reference the /sdcard path directly; instead use
+   Environment.getExternalStorageDirectory().getPath().
+
+   Similarly, do not reference the /data/data/ path directly; it can vary in
+   multi-user scenarios. Instead, use Context.getFilesDir().getPath().
+
+   https://developer.android.com/training/data-storage#filesExternal
+
+/home/runner/work/homedroid/homedroid/app/src/main/AndroidManifest.xml:90: Warning: Attribute enableOnBackInvokedCallback is only used in API level 33 and higher (current min is 24) [UnusedAttribute]
+            android:enableOnBackInvokedCallback="true"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/AndroidManifest.xml:96: Warning: Attribute enableOnBackInvokedCallback is only used in API level 33 and higher (current min is 24) [UnusedAttribute]
+            android:enableOnBackInvokedCallback="true" />
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/AndroidManifest.xml:104: Warning: Attribute enableOnBackInvokedCallback is only used in API level 33 and higher (current min is 24) [UnusedAttribute]
+            android:enableOnBackInvokedCallback="true" />
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/xml/dock_clock_widget_info.xml:6: Warning: Attribute previewLayout is only used in API level 31 and higher (current min is 24) [UnusedAttribute]
+    android:previewLayout="@layout/widget_clock"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/xml/dock_clock_widget_info.xml:11: Warning: Attribute targetCellWidth is only used in API level 31 and higher (current min is 24) [UnusedAttribute]
+    android:targetCellWidth="3"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/xml/dock_clock_widget_info.xml:12: Warning: Attribute targetCellHeight is only used in API level 31 and higher (current min is 24) [UnusedAttribute]
+    android:targetCellHeight="2"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/xml/status_widget_info.xml:7: Warning: Attribute previewLayout is only used in API level 31 and higher (current min is 24) [UnusedAttribute]
+    android:previewLayout="@layout/widget_status_preview"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/xml/status_widget_info.xml:12: Warning: Attribute maxResizeWidth is only used in API level 31 and higher (current min is 24) [UnusedAttribute]
+    android:maxResizeWidth="530dp"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/xml/status_widget_info.xml:13: Warning: Attribute maxResizeHeight is only used in API level 31 and higher (current min is 24) [UnusedAttribute]
+    android:maxResizeHeight="450dp"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/xml/status_widget_info.xml:14: Warning: Attribute targetCellWidth is only used in API level 31 and higher (current min is 24) [UnusedAttribute]
+    android:targetCellWidth="4"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/xml/status_widget_info.xml:15: Warning: Attribute targetCellHeight is only used in API level 31 and higher (current min is 24) [UnusedAttribute]
+    android:targetCellHeight="2"
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UnusedAttribute":
+   This check finds attributes set in XML files that were introduced in a
+   version newer than the oldest version targeted by your application (with
+   the minSdkVersion attribute).
+
+   This is not an error; the application will simply ignore the attribute.
+   However, if the attribute is important to the appearance or functionality
+   of your application, you should consider finding an alternative way to
+   achieve the same result with only available attributes, and then you can
+   optionally create a copy of the layout in a layout-vNN folder which will be
+   used on API NN or higher where you can take advantage of the newer
+   attribute.
+
+   Note: This check does not only apply to attributes. For example, some tags
+   can be unused too, such as the new <tag> element in layouts introduced in
+   API 21.
+
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/MobileUi.kt:74: Warning: Found dynamic locale changes, but did not find corresponding Play Core library calls for downloading languages and splitting by language is not disabled in the bundle configuration [AppBundleLocaleChanges]
+        config.setLocale(locale)
+        ~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "AppBundleLocaleChanges":
+   When changing locales at runtime (e.g. to provide an in-app language
+   switcher), the Android App Bundle must be configured to not split by locale
+   or the Play Core library must be used to download additional locales at
+   runtime.
+
+   https://developer.android.com/guide/app-bundle/configure-base#handling_language_changes
+
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/MainActivity.kt:99: Warning: Use of REQUEST_IGNORE_BATTERY_OPTIMIZATIONS violates the Play Store Content Policy regarding acceptable use cases, as described in https://developer.android.com/training/monitoring-device-state/doze-standby.html [BatteryLife]
+                startActivity(Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/SettingsActivity.kt:192: Warning: Use of REQUEST_IGNORE_BATTERY_OPTIMIZATIONS violates the Play Store Content Policy regarding acceptable use cases, as described in https://developer.android.com/training/monitoring-device-state/doze-standby.html [BatteryLife]
+                systemSettings(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")))
+                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "BatteryLife":
+   This issue flags code that either
+   * negatively affects battery life, or
+   * uses APIs that have recently changed behavior to prevent background tasks
+   from consuming memory and battery excessively.
+
+   Generally, you should be using WorkManager instead.
+
+   For more details on how to update your code, please see
+   https://developer.android.com/topic/performance/background-optimization
+
+
+/home/runner/work/homedroid/homedroid/gradle/wrapper/gradle-wrapper.properties:3: Warning: A newer version of Gradle than 9.9.3 is available: 9.9.4 [AndroidGradlePluginVersion]
+distributionUrl=https\://services.gradle.org/distributions/gradle-9.9.3-bin.zip
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "AndroidGradlePluginVersion":
+   This detector looks for usage of the Android Gradle Plugin where the
+   version you are using is not the current stable release. Using older
+   versions is fine, and there are cases where you deliberately want to stick
+   with an older version. However, you may simply not be aware that a more
+   recent version is available, and that is what this lint check helps find.
+
+/home/runner/work/homedroid/homedroid/app/build.gradle.kts:39: Warning: A newer version of compileSdk than 36 is available: 37 [GradleDependency]
+    compileSdk = 36
+    ~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "GradleDependency":
+   This detector looks for usages of libraries where the version you are using
+   is not the current stable release. Using older versions is fine, and there
+   are cases where you deliberately want to stick with an older version.
+   However, you may simply not be aware that a more recent version is
+   available, and that is what this lint check helps find.
+
+/home/runner/work/homedroid/homedroid/app/build.gradle.kts:11: Warning: A newer version of org.json:json than 20240303 is available: 20261213 [NewerVersionAvailable]
+    testImplementation("org.json:json:20240303")
+                       ~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "NewerVersionAvailable":
+   This detector checks with a central repository to see if there are newer
+   versions available for the dependencies used by this project. This is
+   similar to the GradleDependency check, which checks for newer versions
+   available in the Android SDK tools and libraries, but this works with any
+   MavenCentral dependency, and connects to the library every time, which
+   makes it more flexible but also much slower.
+
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/NetworkTools.kt:178: Warning: Use of scheduleAtFixedRate is strongly discouraged because it can lead to unexpected behavior when Android processes become cached (tasks may unexpectedly execute hundreds or thousands of times in quick succession when a process changes from cached to uncached); prefer using scheduleWithFixedDelay [DiscouragedApi]
+            val lease = timer.scheduleAtFixedRate({
+                        ^
+
+   Explanation for issues of type "DiscouragedApi":
+   Discouraged APIs are allowed and are not deprecated, but they may be unfit
+   for common use (e.g. due to slow performance or subtle behavior).
+
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/Compat.kt:140: Warning: Use @RequiresApi(26) instead of @TargetApi to propagate the requirement to users of Api26 [UseRequiresApi]
+    @TargetApi(26)
+    ~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UseRequiresApi":
+   The @TargetApi annotation only suppresses API warnings locally.
+   @RequiresApi on the other hand will propagate the requirement out to any
+   callers of this API, making sure that they either perform API level checks
+   (using for example SDK_INT), or defining @RequiresApi annotations
+   themselves.
+
+   (The @TargetApi annotation predates @RequiresApi, and was introduced as an
+   early way to suppress lint API warnings for a particular API level.
+   Accidentally using @TargetApi can lead to crashes since there is no check
+   that other calls to this method actually check that the call is safe.)
+
+/home/runner/work/homedroid/homedroid/app/src/main/res/values/strings.xml:122: Warning: Formatting %d followed by words ("running"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="home_server_online">Server online · %1$d running</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/values/strings.xml:130: Warning: Formatting %d followed by words ("percent"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="home_battery_spoken">%1$d percent</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/values/strings.xml:133: Warning: Formatting %d followed by words ("cores"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="home_cores">%1$d cores</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/values/strings.xml:137: Warning: Formatting %d followed by words ("services"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="home_summary_running">%1$d of %2$d services</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/values/strings.xml:138: Warning: Formatting %d followed by words ("retrying"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="home_summary_retrying">%1$d retrying</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/values/strings.xml:349: Warning: Formatting %d followed by words ("connected"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="settings_repeater_on">On · %1$s · %2$d connected</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/values/strings.xml:471: Warning: Formatting %d followed by words ("characters"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="minecraft_settings_motd_supporting">Shown in the server list, up to %1$d characters</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/values/strings.xml:514: Warning: Formatting %d followed by words ("chunks"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="minecraft_perf_view_distance_value">%1$d chunks</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/values/strings.xml:599: Warning: Formatting %d followed by words ("stays"): This should probably be a plural rather than a string [PluralsCandidate]
+    <string name="apps_setup_login_hint">Port %2$d stays closed until you create the administrator account for %1$s.</string>
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "PluralsCandidate":
+   This lint check looks for potential errors in internationalization where
+   you have translated a message which involves a quantity and it looks like
+   other parts of the string may need grammatical changes.
+
+   For example, rather than something like this:
+     <string name="try_again">Try again in %d seconds.</string>
+   you should be using a plural:
+      <plurals name="try_again">
+           <item quantity="one">Try again in %d second</item>
+           <item quantity="other">Try again in %d seconds</item>
+       </plurals>
+   This will ensure that in other languages the right set of translations are
+   provided for the different quantity classes.
+
+   (This check depends on some heuristics, so it may not accurately determine
+   whether a string really should be a quantity. You can use tools:ignore to
+   filter out false positives.
+
+   https://developer.android.com/guide/topics/resources/string-resource.html#Plurals
+
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/DashboardActivity.kt:76: Warning: Using setJavaScriptEnabled can introduce XSS vulnerabilities into your application, review carefully [SetJavaScriptEnabled]
+            settings.javaScriptEnabled = true
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "SetJavaScriptEnabled":
+   Your code should not invoke setJavaScriptEnabled if you are not sure that
+   your app really requires JavaScript support.
+
+   https://goo.gle/SetJavaScriptEnabled
+   https://developer.android.com/training/articles/security-tips
+
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/RootChroot.kt:107: Warning: Setting file permissions to world-readable can be risky, review carefully [SetWorldReadable]
+            f.setReadable(true, false)
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "SetWorldReadable":
+   Setting files world-readable is very dangerous, and likely to cause
+   security holes in applications. It is strongly discouraged; instead,
+   applications should use more formal mechanisms for interactions such as
+   ContentProvider, BroadcastReceiver, and Service.
+
+   https://goo.gle/SetWorldReadable
+
+/home/runner/work/homedroid/homedroid/app/src/main/AndroidManifest.xml:59: Warning: The attribute android:dataExtractionRules only applies for Android 12 and higher; since minSdkVersion is API 24 you should also set android:fullBackupContent [DataExtractionRules]
+        android:dataExtractionRules="@xml/data_extraction_rules"
+                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "DataExtractionRules":
+   Before Android 12, the attributes android:allowBackup and
+   android:fullBackupContent were used to configure all forms of backup,
+   including cloud backups, device-to-device transfers and adb backup.
+
+   In Android 12 and higher, these attributes have been deprecated and will
+   only apply to cloud backups. You should instead use the attribute
+   android:dataExtractionRules, specifying an @xml resource that configures
+   which files to back up, for cloud backups and for device-to-device
+   transfers, separately. If your minSdkVersion supports older versions,
+   you'll still want to specify an android:fullBackupContent resource if the
+   default behavior is not right for your app.
+
+   https://developer.android.com/about/versions/12/backup-restore#xml-changes
+   https://goo.gle/DataExtractionRules
+
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/CameraService.kt:134: Warning: Provide a timeout when requesting a wakelock with PowerManager.Wakelock.acquire(long timeout). This will ensure the OS will cleanup any wakelocks that last longer than you intend, and will save your user's battery. [WakelockTimeout]
+                .apply { setReferenceCounted(false); acquire() }
+                                                     ~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/ServerService.kt:228: Warning: Provide a timeout when requesting a wakelock with PowerManager.Wakelock.acquire(long timeout). This will ensure the OS will cleanup any wakelocks that last longer than you intend, and will save your user's battery. [WakelockTimeout]
+            .apply { setReferenceCounted(false); acquire() }
+                                                 ~~~~~~~~~
+
+   Explanation for issues of type "WakelockTimeout":
+   Wakelocks have two acquire methods: one with a timeout, and one without.
+   You should generally always use the one with a timeout. A typical timeout
+   is 10 minutes. If the task takes longer than it is critical that it happens
+   (i.e. can't use JobScheduler) then maybe they should consider a foreground
+   service instead (which is a stronger run guarantee and lets the user know
+   something long/important is happening).
+
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/BatteryGuard.kt:273: Warning: Do not place Android context classes in static fields (static reference to BatteryGuard which has field ctx pointing to Context); this is a memory leak [StaticFieldLeak]
+        @Volatile private var instance: BatteryGuard? = null
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/Dashboard.kt:1321: Warning: Do not place Android context classes in static fields (static reference to Dashboard which has field ctx pointing to Context); this is a memory leak [StaticFieldLeak]
+        @Volatile private var phoneInstance: Dashboard? = null
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/Root.kt:211: Warning: Do not place Android context classes in static fields (static reference to Root which has field ctx pointing to Context); this is a memory leak [StaticFieldLeak]
+        @Volatile private var instance: Root? = null
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "StaticFieldLeak":
+   A static field will leak contexts.
+
+   Non-static inner classes have an implicit reference to their outer class.
+   If that outer class is for example a Fragment or Activity, then this
+   reference means that the long-running handler/loader/task will hold a
+   reference to the activity which prevents it from getting garbage
+   collected.
+
+   Similarly, direct field references to activities and fragments from these
+   longer running instances can cause leaks.
+
+   ViewModel classes should never point to Views or non-application Contexts.
+
+/home/runner/work/homedroid/homedroid/app/src/main/res/layout/widget_clock.xml:38: Warning: This tag and its children can be replaced by one <TextView/> and a compound drawable [UseCompoundDrawables]
+    <LinearLayout
+     ~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/layout/widget_clock_small.xml:43: Warning: This tag and its children can be replaced by one <TextView/> and a compound drawable [UseCompoundDrawables]
+        <LinearLayout
+         ~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/layout/widget_status_small.xml:18: Warning: This tag and its children can be replaced by one <TextView/> and a compound drawable [UseCompoundDrawables]
+        <LinearLayout
+         ~~~~~~~~~~~~
+
+   Explanation for issues of type "UseCompoundDrawables":
+   A LinearLayout which contains an ImageView and a TextView can be more
+   efficiently handled as a compound drawable (a single TextView, using the
+   drawableTop, drawableLeft, drawableRight and/or drawableBottom attributes
+   to draw one or more images adjacent to the text).
+
+   If the two widgets are offset from each other with margins, this can be
+   replaced with a drawablePadding attribute.
+
+   There's a lint quickfix to perform this conversion in the Eclipse plugin.
+
+/home/runner/work/homedroid/homedroid/app/src/main/res/layout/widget_status.xml:83: Warning: Nested weights are bad for performance [NestedWeights]
+            android:layout_weight="1"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/layout/widget_status_compact.xml:83: Warning: Nested weights are bad for performance [NestedWeights]
+            android:layout_weight="1"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/layout/widget_status_preview.xml:83: Warning: Nested weights are bad for performance [NestedWeights]
+            android:layout_weight="1"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "NestedWeights":
+   Layout weights require a widget to be measured twice. When a LinearLayout
+   with non-zero weights is nested inside another LinearLayout with non-zero
+   weights, then the number of measurements increase exponentially.
+
+/home/runner/work/homedroid/homedroid/app/src/main/res/values/strings.xml:5: Warning: The resource R.string.start appears to be unused [UnusedResources]
+    <string name="start">Start server</string>
+            ~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/values/strings.xml:6: Warning: The resource R.string.stop appears to be unused [UnusedResources]
+    <string name="stop">Stop server</string>
+            ~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/values/strings.xml:7: Warning: The resource R.string.apps appears to be unused [UnusedResources]
+    <string name="apps">Apps (Jellyfin, Home Assistant…)</string>
+            ~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/values/strings.xml:8: Warning: The resource R.string.ssh appears to be unused [UnusedResources]
+    <string name="ssh">SSH server (port 8022)</string>
+            ~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/values/strings.xml:9: Warning: The resource R.string.web appears to be unused [UnusedResources]
+    <string name="web">Web server – Caddy (port 8080)</string>
+            ~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/values/strings.xml:10: Warning: The resource R.string.autostart appears to be unused [UnusedResources]
+    <string name="autostart">Start on boot</string>
+            ~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/values/strings.xml:11: Warning: The resource R.string.token appears to be unused [UnusedResources]
+    <string name="token">Cloudflare tunnel token</string>
+            ~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/values/strings.xml:12: Warning: The resource R.string.keys appears to be unused [UnusedResources]
+    <string name="keys">SSH authorized_keys (one public key per line)</string>
+            ~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/values/strings.xml:13: Warning: The resource R.string.save appears to be unused [UnusedResources]
+    <string name="save">Save &amp; apply</string>
+            ~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/values/strings.xml:14: Warning: The resource R.string.battery appears to be unused [UnusedResources]
+    <string name="battery">Allow running in background</string>
+            ~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/values/strings.xml:17: Warning: The resource R.string.ipcam_start appears to be unused [UnusedResources]
+    <string name="ipcam_start">Enable IPCam camera and microphone access</string>
+            ~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/values/strings.xml:18: Warning: The resource R.string.ipcam_stop appears to be unused [UnusedResources]
+    <string name="ipcam_stop">Stop IPCam access</string>
+            ~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/values/strings.xml:22: Warning: The resource R.string.widget_phones appears to be unused [UnusedResources]
+    <string name="widget_phones">Phones</string>
+            ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/values/strings.xml:209: Warning: The resource R.string.dock_storage_checking appears to be unused [UnusedResources]
+    <string name="dock_storage_checking">Checking the folder…</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/values/strings.xml:343: Warning: The resource R.string.settings_hours_short appears to be unused [UnusedResources]
+    <string name="settings_hours_short">%1$d h</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/values/styles.xml:25: Warning: The resource R.style.WidgetLabel appears to be unused [UnusedResources]
+    <style name="WidgetLabel">
+           ~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UnusedResources":
+   Unused resources make applications larger and slow down builds.
+
+
+   The unused resource check can ignore tests. If you want to include
+   resources that are only referenced from tests, consider packaging them in a
+   test source set instead.
+
+   You can include test sources in the unused resource check by setting the
+   system property lint.unused-resources.include-tests=true, and to exclude
+   them (usually for performance reasons), use
+   lint.unused-resources.exclude-tests=true.
+
+   Available options:
+
+   **skip-libraries** (default is true):
+   Whether the unused resource check should skip reporting unused resources in libraries.
+
+   Many libraries will declare resources that are part of the library surface; other modules depending on the library will also reference the resources. To avoid reporting all these resources as unused (in the context of a library), the unused resource check normally skips reporting unused resources in libraries. Instead, run the unused resource check on the consuming app module (along with `checkDependencies=true`).
+
+   However, there are cases where you want to check that all the resources declared in a library are used; in that case, you can disable the skip option.
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UnusedResources">
+           <option name="skip-libraries" value="true" />
+       </issue>
+   </lint>
+   ```
+
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/Ai.kt:288: Warning: Consider also using StorageManager#getAllocatableBytes and allocateBytes which will consider clearable cached data [UsableSpace]
+            .put("modelsFree", modelsDir.apply { mkdirs() }.usableSpace)
+                                                            ~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/Ai.kt:295: Warning: Consider also using StorageManager#getAllocatableBytes and allocateBytes which will consider clearable cached data [UsableSpace]
+                val advice = AiCore.advise(AiCore.CATALOG, dev.ramTotalMb, modelsDir.usableSpace, Runtime.getRuntime().availableProcessors(),
+                                                                                     ~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/Ai.kt:454: Warning: Consider also using StorageManager#getAllocatableBytes and allocateBytes which will consider clearable cached data [UsableSpace]
+                if (d.total - have > dir.usableSpace - (512L shl 20)) throw IOException("not enough space: needs ${d.total shr 20} MB")
+                                         ~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/Backups.kt:149: Warning: Consider also using StorageManager#getAllocatableBytes and allocateBytes which will consider clearable cached data [UsableSpace]
+        val free = dir.usableSpace
+                       ~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/Backups.kt:212: Warning: Consider also using StorageManager#getAllocatableBytes and allocateBytes which will consider clearable cached data [UsableSpace]
+            val room = paths.root.usableSpace - (256L shl 20)
+                                  ~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/Backups.kt:222: Warning: Consider also using StorageManager#getAllocatableBytes and allocateBytes which will consider clearable cached data [UsableSpace]
+                if (!BackupsCore.hasRoom(estimate, dir.usableSpace)) throw IOException("Not enough space on the drive to keep the current state first: needs about ${mb(estimate)}, ${mb(dir.usableSpace)} free")
+                                                       ~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/Backups.kt:222: Warning: Consider also using StorageManager#getAllocatableBytes and allocateBytes which will consider clearable cached data [UsableSpace]
+                if (!BackupsCore.hasRoom(estimate, dir.usableSpace)) throw IOException("Not enough space on the drive to keep the current state first: needs about ${mb(estimate)}, ${mb(dir.usableSpace)} free")
+                                                                                                                                                                                             ~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/CameraService.kt:288: Warning: Consider also using StorageManager#getAllocatableBytes and allocateBytes which will consider clearable cached data [UsableSpace]
+        check(directory(this).usableSpace > 128L * 1024 * 1024) { "At least 128 MB free storage is required" }
+                              ~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/CameraService.kt:317: Warning: Consider also using StorageManager#getAllocatableBytes and allocateBytes which will consider clearable cached data [UsableSpace]
+                    val maxBytes = minOf(1024L * 1024 * 1024, preferences.quotaMb * 1024L * 1024 - store.used(), directory(this@CameraService).usableSpace - 64L * 1024 * 1024)
+                                                                                                                                               ~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/CaptureStore.kt:20: Warning: Consider also using StorageManager#getAllocatableBytes and allocateBytes which will consider clearable cached data [UsableSpace]
+            if (used + bytes <= quota() && dir.usableSpace >= FREE_RESERVE + bytes) break
+                                               ~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/CaptureStore.kt:24: Warning: Consider also using StorageManager#getAllocatableBytes and allocateBytes which will consider clearable cached data [UsableSpace]
+        used + bytes <= quota() && dir.usableSpace >= FREE_RESERVE + bytes
+                                       ~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/DeployOps.kt:29: Warning: Consider also using StorageManager#getAllocatableBytes and allocateBytes which will consider clearable cached data [UsableSpace]
+        if (paths.root.usableSpace < r.length * 4 + (256L shl 20)) return Response.error(507, "Not enough free space on the phone")
+                       ~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/FileBrowser.kt:85: Warning: Consider also using StorageManager#getAllocatableBytes and allocateBytes which will consider clearable cached data [UsableSpace]
+                .put("free", root.dir.usableSpace).put("total", root.dir.totalSpace)
+                                      ~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/FileBrowser.kt:147: Warning: Consider also using StorageManager#getAllocatableBytes and allocateBytes which will consider clearable cached data [UsableSpace]
+                .put("free", dir.usableSpace).put("entries", jsonArray(entries))
+                                 ~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/FileBrowser.kt:245: Warning: Consider also using StorageManager#getAllocatableBytes and allocateBytes which will consider clearable cached data [UsableSpace]
+        if (r.length > parent.usableSpace) return Response.error(507, "not enough space for ${f.name}")
+                              ~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/FileBrowser.kt:299: Warning: Consider also using StorageManager#getAllocatableBytes and allocateBytes which will consider clearable cached data [UsableSpace]
+                if (t.total > dest.parentFile!!.usableSpace) throw IOException("not enough space here for ${dest.name}")
+                                                ~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/Microphone.kt:29: Warning: Consider also using StorageManager#getAllocatableBytes and allocateBytes which will consider clearable cached data [UsableSpace]
+        check(dir.usableSpace > 128L * 1024 * 1024) { "At least 128 MB free storage is required" }
+                  ~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/Microphone.kt:61: Warning: Consider also using StorageManager#getAllocatableBytes and allocateBytes which will consider clearable cached data [UsableSpace]
+                    if (save && dir.usableSpace < 64L * 1024 * 1024) break
+                                    ~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/ServerService.kt:897: Warning: Consider also using StorageManager#getAllocatableBytes and allocateBytes which will consider clearable cached data [UsableSpace]
+            val room = paths.root.usableSpace - (256L shl 20)
+                                  ~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/ServerService.kt:898: Warning: Consider also using StorageManager#getAllocatableBytes and allocateBytes which will consider clearable cached data [UsableSpace]
+            val libRoom = apps.libraryDir(app, cfg, alpine)?.let { generateSequence(it) { f -> f.parentFile }.firstOrNull(File::exists)?.usableSpace }
+                                                                                                                                         ~~~~~~~~~~~
+
+   Explanation for issues of type "UsableSpace":
+   When you need to allocate disk space for large files, consider using the
+   new allocateBytes(FileDescriptor, long) API, which will automatically clear
+   cached files belonging to other apps (as needed) to meet your request.
+
+   When deciding if the device has enough disk space to hold your new data,
+   call getAllocatableBytes(UUID) instead of using getUsableSpace(), since the
+   former will consider any cached data that the system is willing to clear on
+   your behalf.
+
+   Note that these methods require API level 26. If your app is running on
+   older devices, you will probably need to use both APIs, conditionally
+   switching on Build.VERSION.SDK_INT. Lint only looks in the same compilation
+   unit to see if you are already using both APIs, so if it warns even though
+   you are already using the new API, consider moving the calls to the same
+   file or suppressing the warning.
+
+/home/runner/work/homedroid/homedroid/app/src/main/res/layout/widget_status_large.xml:253: Warning: This FrameLayout view is unnecessary (no children, no background, no id, no style) [UselessLeaf]
+        <FrameLayout
+         ~~~~~~~~~~~
+
+   Explanation for issues of type "UselessLeaf":
+   A layout that has no children or no background can often be removed (since
+   it is invisible) for a flatter and more efficient layout hierarchy.
+
+/home/runner/work/homedroid/homedroid/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml:2: Warning: The application adaptive icon is missing a monochrome tag [MonochromeLauncherIcon]
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+^
+
+   Explanation for issues of type "MonochromeLauncherIcon":
+   The system may use the coloring of the user's chosen wallpaper and theme to
+   tint app icons. Providing a <monochrome> layer (which will be used for
+   tinting) for every adaptive icon is strongly recommended, otherwise Android
+   16 QPR 2 and above will simply tint the color version of the icon, which
+   may look unusual. Devices running earlier Android versions will (with no
+   monochrome layer) show the untinted color icon for your app, which will
+   look inconsistent.
+
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/DockFaces.kt:92: Warning: Custom view ClockView is missing constructor used by tools: (Context) or (Context,AttributeSet) or (Context,AttributeSet,int) [ViewConstructor]
+class ClockView(context: Context, val colors: DockColors) : View(context) {
+      ~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/DockScreen.kt:484: Warning: Custom view TileView is missing constructor used by tools: (Context) or (Context,AttributeSet) or (Context,AttributeSet,int) [ViewConstructor]
+class TileView(ctx: Context, private val colors: DockColors) : View(ctx) {
+      ~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/DockScreen.kt:574: Warning: Custom view IconButton is missing constructor used by tools: (Context) or (Context,AttributeSet) or (Context,AttributeSet,int) [ViewConstructor]
+class IconButton(ctx: Context, private val kind: Int, private val colors: DockColors) : View(ctx) {
+      ~~~~~~~~~~
+
+   Explanation for issues of type "ViewConstructor":
+   Some layout tools (such as the Android layout editor) need to find a
+   constructor with one of the following signatures:
+   * View(Context context)
+   * View(Context context, AttributeSet attrs)
+   * View(Context context, AttributeSet attrs, int defStyle)
+
+   If your custom view needs to perform initialization which does not apply
+   when used in a layout editor, you can surround the given code with a check
+   to see if View#isInEditMode() is false, since that method will return false
+   at runtime but true within a user interface editor.
+
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/DashboardActivity.kt:133: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            retry.text = "Update System WebView"
+                          ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/DashboardActivity.kt:145: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        message.text = "Connecting to your phone…"
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/DockScreen.kt:338: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        hint.text = "Tap for controls  ·  long-press to customize  ·  swipe down to close"
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/java/dev/homedroid/DockSettings.kt:360: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            setText("/storage/")
+                     ~~~~~~~~~
+
+   Explanation for issues of type "SetTextI18n":
+   When calling TextView#setText
+   * Never call Number#toString() to format numbers; it will not handle
+   fraction separators and locale-specific digits properly. Consider using
+   String#format with proper format specifications (%d or %f) instead.
+   * Do not pass a string literal (e.g. "Hello") to display text. Hardcoded
+   text can not be properly translated to other languages. Consider using
+   Android resource strings instead.
+   * Do not build messages by concatenating text chunks. Such messages can not
+   be properly translated.
+
+   https://developer.android.com/guide/topics/resources/localization.html
+
+/home/runner/work/homedroid/homedroid/app/src/main/res/layout/widget_status.xml:63: Warning: Hardcoded string "—", should use @string resource [HardcodedText]
+                android:text="—"
+                ~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/layout/widget_status.xml:90: Warning: Hardcoded string "—", should use @string resource [HardcodedText]
+                android:text="—"
+                ~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/layout/widget_status.xml:101: Warning: Hardcoded string "Battery", should use @string resource [HardcodedText]
+                android:text="Battery"
+                ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/layout/widget_status.xml:119: Warning: Hardcoded string "—", should use @string resource [HardcodedText]
+                android:text="—"
+                ~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/layout/widget_status.xml:130: Warning: Hardcoded string "Temp", should use @string resource [HardcodedText]
+                android:text="Temp"
+                ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/layout/widget_status.xml:148: Warning: Hardcoded string "—", should use @string resource [HardcodedText]
+                android:text="—"
+                ~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/layout/widget_status.xml:159: Warning: Hardcoded string "CPU", should use @string resource [HardcodedText]
+                android:text="CPU"
+                ~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/layout/widget_status.xml:196: Warning: Hardcoded string "Open", should use @string resource [HardcodedText]
+            android:text="Open"
+            ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/layout/widget_status_compact.xml:63: Warning: Hardcoded string "—", should use @string resource [HardcodedText]
+                android:text="—"
+                ~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/layout/widget_status_compact.xml:90: Warning: Hardcoded string "—", should use @string resource [HardcodedText]
+                android:text="—"
+                ~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/layout/widget_status_compact.xml:101: Warning: Hardcoded string "Battery", should use @string resource [HardcodedText]
+                android:text="Battery"
+                ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/layout/widget_status_compact.xml:119: Warning: Hardcoded string "—", should use @string resource [HardcodedText]
+                android:text="—"
+                ~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/layout/widget_status_compact.xml:130: Warning: Hardcoded string "Temp", should use @string resource [HardcodedText]
+                android:text="Temp"
+                ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/layout/widget_status_compact.xml:148: Warning: Hardcoded string "—", should use @string resource [HardcodedText]
+                android:text="—"
+                ~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/layout/widget_status_compact.xml:159: Warning: Hardcoded string "CPU", should use @string resource [HardcodedText]
+                android:text="CPU"
+                ~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/layout/widget_status_large.xml:63: Warning: Hardcoded string "—", should use @string resource [HardcodedText]
+                android:text="—"
+                ~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/layout/widget_status_large.xml:94: Warning: Hardcoded string "—", should use @string resource [HardcodedText]
+                android:text="—"
+                ~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/layout/widget_status_large.xml:105: Warning: Hardcoded string "Battery", should use @string resource [HardcodedText]
+                android:text="Battery"
+                ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/layout/widget_status_large.xml:123: Warning: Hardcoded string "—", should use @string resource [HardcodedText]
+                android:text="—"
+                ~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/layout/widget_status_large.xml:134: Warning: Hardcoded string "Temp", should use @string resource [HardcodedText]
+                android:text="Temp"
+                ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/layout/widget_status_large.xml:152: Warning: Hardcoded string "—", should use @string resource [HardcodedText]
+                android:text="—"
+                ~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/layout/widget_status_large.xml:163: Warning: Hardcoded string "CPU", should use @string resource [HardcodedText]
+                android:text="CPU"
+                ~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/layout/widget_status_large.xml:181: Warning: Hardcoded string "—", should use @string resource [HardcodedText]
+                android:text="—"
+                ~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/layout/widget_status_large.xml:192: Warning: Hardcoded string "Memory", should use @string resource [HardcodedText]
+                android:text="Memory"
+                ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/layout/widget_status_large.xml:249: Warning: Hardcoded string "Dock", should use @string resource [HardcodedText]
+            android:text="Dock"
+            ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/layout/widget_status_large.xml:268: Warning: Hardcoded string "Open", should use @string resource [HardcodedText]
+            android:text="Open"
+            ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/layout/widget_status_preview.xml:30: Warning: Hardcoded string "Pixel 6", should use @string resource [HardcodedText]
+            android:text="Pixel 6"
+            ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/layout/widget_status_preview.xml:63: Warning: Hardcoded string "Online", should use @string resource [HardcodedText]
+                android:text="Online"
+                ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/layout/widget_status_preview.xml:90: Warning: Hardcoded string "84%", should use @string resource [HardcodedText]
+                android:text="84%"
+                ~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/layout/widget_status_preview.xml:101: Warning: Hardcoded string "Charging", should use @string resource [HardcodedText]
+                android:text="Charging"
+                ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/layout/widget_status_preview.xml:119: Warning: Hardcoded string "31°", should use @string resource [HardcodedText]
+                android:text="31°"
+                ~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/layout/widget_status_preview.xml:130: Warning: Hardcoded string "Temp", should use @string resource [HardcodedText]
+                android:text="Temp"
+                ~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/layout/widget_status_preview.xml:148: Warning: Hardcoded string "12%", should use @string resource [HardcodedText]
+                android:text="12%"
+                ~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/layout/widget_status_preview.xml:159: Warning: Hardcoded string "CPU", should use @string resource [HardcodedText]
+                android:text="CPU"
+                ~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/layout/widget_status_preview.xml:178: Warning: Hardcoded string "5 of 5 services running", should use @string resource [HardcodedText]
+            android:text="5 of 5 services running"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/layout/widget_status_preview.xml:196: Warning: Hardcoded string "Dashboard", should use @string resource [HardcodedText]
+            android:text="Dashboard"
+            ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/layout/widget_status_small.xml:35: Warning: Hardcoded string "—", should use @string resource [HardcodedText]
+                android:text="—"
+                ~~~~~~~~~~~~~~~~
+/home/runner/work/homedroid/homedroid/app/src/main/res/layout/widget_status_small.xml:64: Warning: Hardcoded string "—", should use @string resource [HardcodedText]
+            android:text="—"
+            ~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "HardcodedText":
+   Hardcoding text attributes directly in layout files is bad for several
+   reasons:
+
+   * When creating configuration variations (for example for landscape or
+   portrait) you have to repeat the actual text (and keep it up to date when
+   making changes)
+
+   * The application cannot be translated to other languages by just adding
+   new translations for existing string resources.
+
+   There are quickfixes to automatically extract this hardcoded string into a
+   resource lookup.
+
+0 errors, 142 warnings

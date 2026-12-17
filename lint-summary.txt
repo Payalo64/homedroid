@@ -1,0 +1,7 @@
+Warning	InlinedApi	src/main/java/dev/homedroid/MainActivity.kt:161	Field requires API level 25 (current min is 24): `android.provider.Settings.Global#DEVICE_NAME`
+Warning	InlinedApi	src/main/java/dev/homedroid/MobileUi.kt:283	Field requires API level 26 (current min is 24): `android.view.View#SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR`
+Warning	InlinedApi	src/main/java/dev/homedroid/MobileUi.kt:283	Field requires API level 26 (current min is 24): `android.view.View#SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR`
+Warning	InlinedApi	src/main/java/dev/homedroid/MobileUi.kt:961	Field requires API level 26 (current min is 24): `android.view.View#SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR`
+Warning	InlinedApi	src/main/java/dev/homedroid/MobileUi.kt:961	Field requires API level 26 (current min is 24): `android.view.View#SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR`
+Warning	InlinedApi	src/main/java/dev/homedroid/MotionRecorder.kt:48	Field requires API level 29 (current min is 24): `android.media.MediaFormat#KEY_MAX_FPS_TO_ENCODER`
+Warning	InlinedApi	src/main/java/dev/homedroid/Updater.kt:238	Field requires API level 28 (current min is 24): `android.content.pm.PackageManager#GET_SIGNING_CERTIFICATES`
