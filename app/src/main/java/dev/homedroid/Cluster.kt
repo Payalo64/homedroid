@@ -361,7 +361,7 @@ class Cluster(context: Context, private val route: (Request, Peer) -> Response) 
                 "${peer.name} (${peer.address}) wants to join. Approve only if the other dashboard shows code $code. " +
                     "A cluster member can fully control this phone."))
             .setContentText("Code $code · approve only if it matches")
-            .setTimeoutAfter(ClusterState.PAIR_TIMEOUT)
+            .apply { if (android.os.Build.VERSION.SDK_INT >= 26) setTimeoutAfter(ClusterState.PAIR_TIMEOUT) }
             .setAutoCancel(true)
             // Approving gives the other phone full control, so a locked phone must be unlocked first (API 31+).
             .addAction(Notification.Action.Builder(null, "Approve", action(ClusterReceiver.APPROVE)).apply {

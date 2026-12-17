@@ -29,7 +29,8 @@ object FileLinks {
         fun chmod(path: String, mode: Int)
     }
 
-    /** The java.nio.file implementation: Android 8+ and the JVM. */
+    /** The java.nio.file implementation: Android 8+ and the JVM. Never used on Android 7 (see [ops]). */
+    @Suppress("NioDesugaring")
     object Nio : Ops {
         override fun symlink(target: String, link: String) {
             Files.createSymbolicLink(Paths.get(link), Paths.get(target))
@@ -49,13 +50,8 @@ object FileLinks {
         private fun bit(p: PosixFilePermission) = 1 shl (8 - p.ordinal)
     }
 
-    /** Android's SDK level, or 0 on the JVM, read without linking against Android classes. */
-    private val sdk: Int = try {
-        Class.forName("android.os.Build\$VERSION").getField("SDK_INT").getInt(null)
-    } catch (_: Throwable) { 0 }
-
     /** True on Android 7.0/7.1, where java.nio.file is desugared. */
-    val legacy: Boolean get() = sdk in 1..25
+    val legacy: Boolean get() = LegacyAndroid.active
 
     @Volatile
     var ops: Ops = if (legacy) LegacyFs else Nio

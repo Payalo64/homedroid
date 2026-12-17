@@ -578,7 +578,7 @@ class MobileUi(val activity: Activity) {
             contentDescription = description; isClickable = true; isFocusable = true
             role(this, "android.widget.Button")
             setOnClickListener { action() }
-            tooltipText = description
+            Compat.tooltip(this, description)
         }
 
     inner class Segmented(val view: LinearLayout, private val items: List<TextView>, private val pick: (Int) -> Unit) {
@@ -862,7 +862,7 @@ class MobileUi(val activity: Activity) {
             // setSingleLine resets the transformation, which would show secrets in plain text.
             if (secret) transformationMethod = PasswordTransformationMethod.getInstance()
             if (mono) { typeface = android.graphics.Typeface.MONOSPACE; textSize = 13f }
-            importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
+            Compat.noAutofill(this)
             contentDescription = null
             setOnFocusChangeListener { _, focused -> if (title.currentTextColor != p.error) title.setTextColor(if (focused) p.primary else p.onSurfaceVariant) }
         }

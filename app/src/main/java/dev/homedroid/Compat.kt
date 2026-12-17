@@ -1,5 +1,6 @@
 package dev.homedroid
 
+import android.annotation.SuppressLint
 import android.annotation.TargetApi
 import android.app.Notification
 import android.app.NotificationChannel
@@ -61,15 +62,20 @@ object Compat {
         return builder
     }
 
+    // The Process helpers check LegacyAndroid rather than SDK_INT: JVM unit tests see SDK_INT 0
+    // but have the full java.lang.Process, and must exercise the same calls Android 8+ makes.
+
     /** Process.isAlive (Android 8+); before that, a process is alive while it has no exit value. */
+    @SuppressLint("NewApi")
     fun isAlive(p: Process): Boolean {
-        if (Build.VERSION.SDK_INT >= 26) return p.isAlive
+        if (!LegacyAndroid.active) return p.isAlive
         return try { p.exitValue(); false } catch (_: IllegalThreadStateException) { true }
     }
 
     /** Process.waitFor(timeout) (Android 8+); before that, polls until the process exits or time runs out. */
+    @SuppressLint("NewApi")
     fun waitFor(p: Process, timeout: Long, unit: TimeUnit): Boolean {
-        if (Build.VERSION.SDK_INT >= 26) return p.waitFor(timeout, unit)
+        if (!LegacyAndroid.active) return p.waitFor(timeout, unit)
         val deadline = System.nanoTime() + unit.toNanos(timeout)
         while (true) {
             if (!isAlive(p)) return true
@@ -83,8 +89,9 @@ object Compat {
      * Process.destroyForcibly (Android 8+, SIGKILL). Before that, Process.destroy only sends
      * SIGTERM, so the process's pid is read from the runtime's process class and killed directly.
      */
+    @SuppressLint("NewApi")
     fun destroyForcibly(p: Process) {
-        if (Build.VERSION.SDK_INT >= 26) { p.destroyForcibly(); return }
+        if (!LegacyAndroid.active) { p.destroyForcibly(); return }
         val pid = pid(p)
         if (pid > 0) {
             try { Os.kill(pid, OsConstants.SIGKILL); return } catch (_: Exception) {}
@@ -114,6 +121,21 @@ object Compat {
             android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
             android.net.Uri.parse("package:${ctx.packageName}"),
         ) else Intent(android.provider.Settings.ACTION_SECURITY_SETTINGS)
+
+    /** View tooltips (long-press labels) exist from Android 8; before that the content description still speaks. */
+    fun tooltip(v: android.view.View, text: CharSequence?) {
+        if (Build.VERSION.SDK_INT >= 26 && v.tooltipText != text) v.tooltipText = text
+    }
+
+    /** Excludes a field from autofill (Android 8+; there is no autofill before). */
+    fun noAutofill(v: android.view.View) {
+        if (Build.VERSION.SDK_INT >= 26) v.importantForAutofill = android.view.View.IMPORTANT_FOR_AUTOFILL_NO
+    }
+
+    /** A PendingIntent that starts a foreground service (Android 8+), or a plain service before. */
+    fun foregroundServiceIntent(ctx: Context, code: Int, intent: Intent, flags: Int): android.app.PendingIntent =
+        if (Build.VERSION.SDK_INT >= 26) android.app.PendingIntent.getForegroundService(ctx, code, intent, flags)
+        else android.app.PendingIntent.getService(ctx, code, intent, flags)
 
     @TargetApi(26)
     private object Api26 {
