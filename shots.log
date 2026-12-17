@@ -1,0 +1,94 @@
+== install
+Performing Streamed Install
+Success
+Added: dev.homedroid
+== switching the emulator to Ukrainian
+restarting adbd as root
+== system language: uk-UA
+Added: dev.homedroid
+== first start (creates the settings file)
+Starting: Intent { cmp=dev.homedroid/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: dev.homedroid/.MainActivity
+TotalTime: 1771
+WaitTime: 1784
+Complete
+== Ukrainian language for the app
+adbd is already running as root
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<map>
+    <string name="language">uk</string>
+</map>
+== quiet status bar
+== start the server
+      android.permission.POST_NOTIFICATIONS
+        android.permission.POST_NOTIFICATIONS: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+Starting: Intent { cmp=dev.homedroid/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: dev.homedroid/.MainActivity
+TotalTime: 2035
+WaitTime: 2039
+Complete
+Starting service: Intent { cmp=dev.homedroid/.ServerService }
+Starting: Intent { cmp=dev.homedroid/.MainActivity }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: dev.homedroid/.MainActivity
+TotalTime: 0
+WaitTime: 5
+Complete
+/sdcard/phone-main.png: 1 file pulled, 0 skipped. 52.1 MB/s (186171 bytes in 0.003s)
+== saved phone-main
+Starting: Intent { cmp=dev.homedroid/.AppsActivity }
+Status: ok
+LaunchState: WARM
+Activity: dev.homedroid/.AppsActivity
+TotalTime: 635
+WaitTime: 700
+Complete
+/sdcard/phone-apps.png: 1 file pulled, 0 skipped. 38.3 MB/s (217062 bytes in 0.005s)
+== saved phone-apps
+Starting: Intent { cmp=dev.homedroid/.SettingsActivity }
+Status: ok
+LaunchState: WARM
+Activity: dev.homedroid/.SettingsActivity
+TotalTime: 409
+WaitTime: 423
+Complete
+/sdcard/phone-settings.png: 1 file pulled, 0 skipped. 92.8 MB/s (238132 bytes in 0.002s)
+== saved phone-settings
+Starting: Intent { cmp=dev.homedroid/.MacroPadActivity }
+Status: ok
+LaunchState: WARM
+Activity: dev.homedroid/.MacroPadActivity
+TotalTime: 533
+WaitTime: 564
+Complete
+/sdcard/phone-macropads.png: 1 file pulled, 0 skipped. 91.5 MB/s (263959 bytes in 0.003s)
+== saved phone-macropads
+== dock, landscape
+Starting: Intent { cmp=dev.homedroid/.DockActivity }
+Status: ok
+LaunchState: WARM
+Activity: dev.homedroid/.DockActivity
+TotalTime: 634
+WaitTime: 997
+Complete
+/sdcard/phone-dock.png: 1 file pulled, 0 skipped. 12.3 MB/s (96464 bytes in 0.007s)
+== saved phone-dock
+total 1060
+drwxr-xr-x  2 runner runner   4096 Dec 17 14:29 .
+drwxr-xr-x 16 runner runner   4096 Dec 17 14:26 ..
+-rw-r--r--  1 runner runner  64515 Dec 17 14:29 logcat.txt
+-rw-r--r--  1 runner runner 217062 Dec 17 14:28 phone-apps.png
+-rw-r--r--  1 runner runner  96464 Dec 17 14:29 phone-dock.png
+-rw-r--r--  1 runner runner 263959 Dec 17 14:29 phone-macropads.png
+-rw-r--r--  1 runner runner 186171 Dec 17 14:28 phone-main.png
+-rw-r--r--  1 runner runner 238132 Dec 17 14:28 phone-settings.png
