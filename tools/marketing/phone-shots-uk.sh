@@ -34,6 +34,8 @@ fi
 log "system language: $(sh getprop persist.sys.locale)"
 
 sh pm grant $pkg android.permission.POST_NOTIFICATIONS || true
+sh dumpsys deviceidle whitelist +$pkg
+sh cmd appops set $pkg RUN_ANY_IN_BACKGROUND allow
 log "first start (creates the settings file)"
 sh am start -W -n $pkg/.MainActivity
 sleep 6
